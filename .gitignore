@@ -1,0 +1,18 @@
+# agent-vendor files (project stays agent-agnostic, AGENTS.md is canonical)
+CLAUDE.md
+.claude/
+.github/copilot-instructions.md
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+*.egg-info/
+
+# local dev database (dev databases never enter the repo)
+*.sqlite3
+*.db
