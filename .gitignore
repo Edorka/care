@@ -19,3 +19,9 @@ dist/
 
 # generated knowledge graph
 graphify-out/
+
+# frontend (Parcel)
+node_modules/
+dist/
+.parcel-cache/
+.env*

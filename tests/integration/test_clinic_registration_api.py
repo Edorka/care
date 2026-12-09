@@ -1,0 +1,70 @@
+import pytest
+
+PAYLOAD = {
+    "clinic": {"name": "Sonrisas", "brand_color": "#0F8B8D"},
+    "local": {"name": "Centro", "telephone": "+34910000000"},
+    "owner": {
+        "name": "  Ana  ",
+        "surname": " García ",
+        "email": "  ANA@Example.COM ",
+        "password": "ValidPass12!",
+    },
+}
+
+
+def register(client, **overrides):
+    payload = {**PAYLOAD, **overrides}
+    return client.post("/clinics/register", json=payload)
+
+
+def test_registration_returns_all_three_ids(client):
+    response = register(client)
+    assert response.status_code == 201
+    assert set(response.json()) == {"clinic_id", "local_id", "owner_id"}
+
+
+def test_registration_response_never_exposes_secrets(client):
+    body = register(client).json()
+    assert "password" not in str(body)
+    assert "password_hash" not in str(body)
+    assert "email" not in str(body)
+
+
+def test_registered_rows_are_visible_through_existing_endpoints(client):
+    body = register(client).json()
+    assert client.get(f"/clinics/{body['clinic_id']}").json()["name"] == "Sonrisas"
+    assert client.get(f"/clinics/{body['clinic_id']}/locals").json()[0]["name"] == "Centro"
+
+
+def test_duplicate_email_returns_translated_409_and_creates_no_rows(client):
+    assert register(client).status_code == 201
+    duplicate = register(client, clinic={"name": "Otra", "brand_color": "#111111"})
+    assert duplicate.status_code == 409
+    assert duplicate.json()["message_id"] == "email_already_exists"
+    assert len(client.get("/clinics").json()) == 1
+
+
+def test_duplicate_email_error_is_localized(client):
+    register(client)
+    duplicate = client.post("/clinics/register", json=PAYLOAD, headers={"Accept-Language": "es"})
+    assert "Ya existe" in duplicate.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    "owner_field,value,message_id",
+    [
+        ("email", "nope", "invalid_email"),
+        ("password", "validpass12!", "invalid_password"),
+        ("name", "   ", "empty_name"),
+        ("surname", "", "empty_name"),
+    ],
+)
+def test_invalid_owner_fields_return_translated_422(client, owner_field, value, message_id):
+    owner = {**PAYLOAD["owner"], owner_field: value}
+    response = register(client, owner=owner)
+    assert response.status_code == 422
+    assert response.json()["message_id"] == message_id
+
+
+def test_existing_clinic_endpoint_still_works(client):
+    assert client.post("/clinics", json=PAYLOAD["clinic"]).status_code == 201

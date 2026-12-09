@@ -1,0 +1,34 @@
+import base64
+import hashlib
+import hmac
+import secrets
+
+SCRYPT_N = 2**14
+SCRYPT_R = 8
+SCRYPT_P = 1
+SALT_LENGTH = 16
+
+
+def encode(plain: str, salt: bytes) -> str:
+    derived = hashlib.scrypt(plain.encode(), salt=salt, n=SCRYPT_N, r=SCRYPT_R, p=SCRYPT_P)
+    return f"scrypt${SCRYPT_N}${SCRYPT_R}${SCRYPT_P}${base64.b64encode(salt).decode()}${base64.b64encode(derived).decode()}"
+
+
+def decode(encoded: str) -> tuple[int, int, int, bytes, bytes]:
+    algorithm, n, r, p, salt, derived = encoded.split("$")
+    if algorithm != "scrypt":
+        raise ValueError("unsupported hash algorithm")
+    return int(n), int(r), int(p), base64.b64decode(salt), base64.b64decode(derived)
+
+
+class ScryptPasswordHasher:
+    def hash(self, plain: str) -> str:
+        return encode(plain, secrets.token_bytes(SALT_LENGTH))
+
+    def verify(self, plain: str, encoded: str) -> bool:
+        try:
+            n, r, p, salt, expected = decode(encoded)
+        except (ValueError, TypeError):
+            return False
+        actual = hashlib.scrypt(plain.encode(), salt=salt, n=n, r=r, p=p)
+        return hmac.compare_digest(actual, expected)

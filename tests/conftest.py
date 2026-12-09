@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from care.infrastructure.http.app import build_app
+from care.infrastructure.http.origins import DEVELOPMENT_ORIGIN
 from care.infrastructure.persistence.database import build_session_factory
 from care.infrastructure.persistence.models import Base
 
@@ -22,5 +23,5 @@ def session_factory() -> sessionmaker[Session]:
 
 @pytest.fixture
 def client(session_factory):
-    with TestClient(build_app(session_factory)) as client:
+    with TestClient(build_app(session_factory, DEVELOPMENT_ORIGIN)) as client:
         yield client

@@ -34,3 +34,22 @@ class LocalOut(BaseModel):
     clinic_id: UUID
     name: str
     telephone: str
+
+
+class OwnerCreate(BaseModel):
+    name: str = Field(max_length=120)
+    surname: str = Field(max_length=120)
+    email: str = Field(max_length=320)
+    password: str
+
+
+class ClinicRegister(BaseModel):
+    clinic: ClinicCreate
+    local: LocalCreate
+    owner: OwnerCreate
+
+
+class RegistrationOut(BaseModel):
+    clinic_id: UUID
+    local_id: UUID
+    owner_id: UUID

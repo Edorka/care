@@ -2,10 +2,12 @@ from uuid import UUID
 
 from fastapi import Depends, FastAPI, Request, Response, status
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session, sessionmaker
 
 from care.application import clinic_use_cases as use_cases
+from care.application.registration_use_cases import register_clinic
 from care.domain.clinic import (
     ClinicNotFound,
     EmptyName,
@@ -13,15 +15,20 @@ from care.domain.clinic import (
     InvalidTelephone,
     LocalNotFound,
 )
+from care.domain.user import EmailAlreadyExists, InvalidEmail, InvalidPassword
 from care.infrastructure.http.i18n import resolve_locale, translate
+from care.infrastructure.http.origins import allowed_origin_from_env
 from care.infrastructure.http.schemas import (
     ClinicCreate,
     ClinicOut,
+    ClinicRegister,
     ClinicUpdate,
     LocalCreate,
     LocalOut,
     LocalUpdate,
+    RegistrationOut,
 )
+from care.infrastructure.persistence.clinic_registration_repository_sql import SqlClinicRegistrationRepository
 from care.infrastructure.persistence.clinic_repository_sql import (
     SqlClinicLocalRepository,
     SqlClinicRepository,
@@ -31,6 +38,7 @@ from care.infrastructure.persistence.database import (
     build_session_factory,
     database_url_from_env,
 )
+from care.infrastructure.persistence.user_repository_sql import ScryptPasswordHasher
 
 ERROR_MESSAGE_IDS: dict[type[Exception], tuple[int, str]] = {
     ClinicNotFound: (status.HTTP_404_NOT_FOUND, "clinic_not_found"),
@@ -38,6 +46,9 @@ ERROR_MESSAGE_IDS: dict[type[Exception], tuple[int, str]] = {
     InvalidBrandColor: (status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_brand_color"),
     InvalidTelephone: (status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_telephone"),
     EmptyName: (status.HTTP_422_UNPROCESSABLE_CONTENT, "empty_name"),
+    InvalidEmail: (status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_email"),
+    InvalidPassword: (status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_password"),
+    EmailAlreadyExists: (status.HTTP_409_CONFLICT, "email_already_exists"),
 }
 
 
@@ -54,8 +65,14 @@ def structural_error(exc: RequestValidationError) -> JSONResponse:
     return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, content={"detail": detail})
 
 
-def build_app(session_factory: sessionmaker[Session]) -> FastAPI:
+def build_app(session_factory: sessionmaker[Session], allowed_origin: str) -> FastAPI:
     app = FastAPI(title="Care")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[allowed_origin],
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     def session_dependency():
         with session_factory() as session:
@@ -75,6 +92,22 @@ def build_app(session_factory: sessionmaker[Session]) -> FastAPI:
     @app.post("/clinics", response_model=ClinicOut, status_code=status.HTTP_201_CREATED)
     def create_clinic(payload: ClinicCreate, session: Session = session_dependency) -> ClinicOut:
         return use_cases.create_clinic(SqlClinicRepository(session), payload.name, payload.brand_color)
+
+    @app.post("/clinics/register", response_model=RegistrationOut, status_code=status.HTTP_201_CREATED)
+    def register(payload: ClinicRegister, session: Session = session_dependency) -> RegistrationOut:
+        result = register_clinic(
+            SqlClinicRegistrationRepository(session),
+            ScryptPasswordHasher(),
+            payload.clinic.name,
+            payload.clinic.brand_color,
+            payload.local.name,
+            payload.local.telephone,
+            payload.owner.name,
+            payload.owner.surname,
+            payload.owner.email,
+            payload.owner.password,
+        )
+        return RegistrationOut(clinic_id=result.clinic.id, local_id=result.local.id, owner_id=result.owner.id)
 
     @app.get("/clinics", response_model=list[ClinicOut])
     def list_clinics(session: Session = session_dependency) -> list[ClinicOut]:
@@ -118,4 +151,4 @@ def build_app(session_factory: sessionmaker[Session]) -> FastAPI:
 
 
 session_factory = build_session_factory(build_engine(database_url_from_env()))
-app = build_app(session_factory)
+app = build_app(session_factory, allowed_origin_from_env())
