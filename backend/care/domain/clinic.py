@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from dataclasses import dataclass
 from uuid import UUID, uuid4
 
@@ -29,6 +30,19 @@ class InvalidAddress(ValueError):
 
 BRAND_COLOR_PATTERN = re.compile(r"^#[0-9a-fA-F]{6}$")
 MAX_ADDRESS_LENGTH = 200
+MAX_URL_NAME_LENGTH = 120
+NON_SLUG_CHARACTERS = re.compile(r"[^a-z0-9]+")
+
+
+def slugify(value: str) -> str:
+    folded = unicodedata.normalize("NFKD", value.strip()).encode("ascii", "ignore").decode("ascii")
+    slug = NON_SLUG_CHARACTERS.sub("-", folded.lower()).strip("-")
+    if not slug:
+        raise EmptyName()
+    if len(slug) > MAX_URL_NAME_LENGTH:
+        boundary = slug.rfind("-", 0, MAX_URL_NAME_LENGTH + 1)
+        slug = slug[:boundary if boundary > 0 else MAX_URL_NAME_LENGTH].strip("-")
+    return slug
 
 
 def ensure_name(value: str) -> str:
@@ -86,20 +100,28 @@ class ClinicLocal:
     clinic_id: UUID
     name: str
     telephone: str
+    url_name: str
     address: str | None = None
 
     @classmethod
     def register(cls, clinic_id: UUID, name: str, telephone: str, address: str | None = None) -> "ClinicLocal":
+        validated_name = ensure_name(name)
         return cls(
             id=uuid4(),
             clinic_id=clinic_id,
-            name=ensure_name(name),
+            name=validated_name,
             telephone=ensure_telephone(telephone),
+            url_name=slugify(validated_name),
             address=ensure_address(address),
         )
 
     def rename(self, name: str) -> None:
-        self.name = ensure_name(name)
+        validated_name = ensure_name(name)
+        self.name = validated_name
+        self.url_name = slugify(validated_name)
+
+    def change_url_name(self, url_name: str) -> None:
+        self.url_name = url_name
 
     def change_telephone(self, telephone: str) -> None:
         self.telephone = ensure_telephone(telephone)

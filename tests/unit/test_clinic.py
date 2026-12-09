@@ -7,6 +7,7 @@ from care.domain.clinic import (
     InvalidAddress,
     InvalidBrandColor,
     InvalidTelephone,
+    slugify,
 )
 
 
@@ -68,3 +69,47 @@ def test_clinic_updates_revalidate():
     assert clinic.brand_color == "#ffaa00"
     with pytest.raises(InvalidBrandColor):
         clinic.recolor("blue")
+
+
+@pytest.mark.parametrize("name,expected", [
+    ("Centro Norte", "centro-norte"),
+    ("Clínica Niños del Sur", "clinica-ninos-del-sur"),
+    ("  ÁÉÍÓÚ  ", "aeiou"),
+    ("Box #1 (Sur)", "box-1-sur"),
+    ("A  ---  B", "a-b"),
+    ("Café & Té", "cafe-te"),
+])
+def test_slugify(name, expected):
+    assert slugify(name) == expected
+
+
+def test_slugify_rejects_empty_result():
+    with pytest.raises(EmptyName):
+        slugify("!!!")
+
+
+def test_slugify_truncates_at_hyphen_boundary():
+    long_name = "a" * 130 + " final"
+    result = slugify(long_name)
+    assert len(result) <= 120
+    assert result.endswith("a")
+
+
+def test_local_registration_sets_url_name():
+    clinic = Clinic.register("a", "#000000")
+    local = ClinicLocal.register(clinic.id, "Clínica Niños", "910000000")
+    assert local.url_name == "clinica-ninos"
+
+
+def test_local_rename_regenerates_url_name():
+    clinic = Clinic.register("a", "#000000")
+    local = ClinicLocal.register(clinic.id, "Viejo", "910000000")
+    local.rename("Nuevo Centro")
+    assert local.url_name == "nuevo-centro"
+
+
+def test_change_url_name_applies_collision_suffix():
+    clinic = Clinic.register("a", "#000000")
+    local = ClinicLocal.register(clinic.id, "Centro", "910000000")
+    local.change_url_name("centro-2")
+    assert local.url_name == "centro-2"

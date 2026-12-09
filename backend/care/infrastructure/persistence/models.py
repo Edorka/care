@@ -1,10 +1,21 @@
-from datetime import datetime
-from uuid import UUID
+import json
+from datetime import date, datetime
+from uuid import UUID, uuid4
 
-from sqlalchemy import ForeignKey, String, UniqueConstraint
+from sqlalchemy import ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
+from care.application.ports import AuditEvent
 from care.domain.clinic import Clinic, ClinicLocal
+from care.domain.clinic_catalog import (
+    Patient,
+    ProcedureType,
+    Resource,
+    ResourceCategory,
+    Room,
+    Worker,
+    WorkerSpecialty,
+)
 from care.domain.user import Role, User
 
 
@@ -28,7 +39,110 @@ class ClinicLocalModel(Base):
     clinic_id: Mapped[str] = mapped_column(String(36), ForeignKey("clinics.id", ondelete="CASCADE"), nullable=False)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     telephone: Mapped[str] = mapped_column(String(40), nullable=False)
+    url_name: Mapped[str] = mapped_column(String(120), nullable=False)
     address: Mapped[str | None] = mapped_column(String(200), nullable=True)
+
+
+def date_to_string(value: date) -> str:
+    return value.isoformat()
+
+
+def string_to_date(value: str) -> date:
+    return date.fromisoformat(value)
+
+
+def optional_date_to_string(value: date | None) -> str | None:
+    return None if value is None else value.isoformat()
+
+
+def optional_string_to_date(value: str | None) -> date | None:
+    return None if value is None else date.fromisoformat(value)
+
+
+def codes_to_string(values: list) -> str:
+    return json.dumps([value.value if hasattr(value, "value") else value for value in values])
+
+
+def string_to_codes(value: str) -> list[str]:
+    return json.loads(value)
+
+
+def json_to_string(value: dict) -> str:
+    return json.dumps(value, sort_keys=True, ensure_ascii=False)
+
+
+def string_to_json(value: str) -> dict:
+    return json.loads(value)
+
+
+class PatientModel(Base):
+    __tablename__ = "patients"
+    __table_args__ = (UniqueConstraint("local_id", "clinical_record_number", name="uq_patients_record_number"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    local_id: Mapped[str] = mapped_column(String(36), ForeignKey("clinic_locals.id", ondelete="CASCADE"), nullable=False)
+    clinical_record_number: Mapped[str] = mapped_column(String(120), nullable=False)
+    created_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+
+class RoomModel(Base):
+    __tablename__ = "rooms"
+    __table_args__ = (UniqueConstraint("local_id", "code", name="uq_rooms_code"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    local_id: Mapped[str] = mapped_column(String(36), ForeignKey("clinic_locals.id", ondelete="CASCADE"), nullable=False)
+    code: Mapped[str] = mapped_column(String(120), nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    active: Mapped[bool] = mapped_column(nullable=False, default=True)
+
+
+class ResourceModel(Base):
+    __tablename__ = "resources"
+    __table_args__ = (UniqueConstraint("barcode", name="uq_resources_barcode"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    local_id: Mapped[str] = mapped_column(String(36), ForeignKey("clinic_locals.id", ondelete="CASCADE"), nullable=False)
+    barcode: Mapped[str] = mapped_column(String(120), nullable=False)
+    category: Mapped[str] = mapped_column(String(32), nullable=False)
+    package_info: Mapped[str] = mapped_column(Text, nullable=False)
+    reception_date: Mapped[str] = mapped_column(String(10), nullable=False)
+    due_date: Mapped[str | None] = mapped_column(String(10), nullable=True)
+
+
+class WorkerModel(Base):
+    __tablename__ = "workers"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    local_id: Mapped[str] = mapped_column(String(36), ForeignKey("clinic_locals.id", ondelete="CASCADE"), nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    specialty: Mapped[str] = mapped_column(String(32), nullable=False)
+    active: Mapped[bool] = mapped_column(nullable=False, default=True)
+    user_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+
+
+class ProcedureTypeModel(Base):
+    __tablename__ = "procedure_types"
+    __table_args__ = (UniqueConstraint("local_id", "code", name="uq_procedure_types_code"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    local_id: Mapped[str] = mapped_column(String(36), ForeignKey("clinic_locals.id", ondelete="CASCADE"), nullable=False)
+    code: Mapped[str] = mapped_column(String(120), nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    duration_minutes: Mapped[int] = mapped_column(nullable=False)
+    required_specialties: Mapped[str] = mapped_column(Text, nullable=False)
+    required_resource_categories: Mapped[str] = mapped_column(Text, nullable=False)
+    required_equipment: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class AuditEventModel(Base):
+    __tablename__ = "audit_events"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    actor_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    action: Mapped[str] = mapped_column(String(32), nullable=False)
+    entity_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    entity_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    occurred_at: Mapped[str] = mapped_column(String(40), nullable=False)
 
 
 class UserModel(Base):
@@ -62,6 +176,7 @@ def local_to_model(local: ClinicLocal) -> ClinicLocalModel:
         clinic_id=str(local.clinic_id),
         name=local.name,
         telephone=local.telephone,
+        url_name=local.url_name,
         address=local.address,
     )
 
@@ -72,6 +187,7 @@ def local_to_domain(model: ClinicLocalModel) -> ClinicLocal:
         clinic_id=UUID(model.clinic_id),
         name=model.name,
         telephone=model.telephone,
+        url_name=model.url_name,
         address=model.address,
     )
 
@@ -97,6 +213,127 @@ def user_to_model(user: User) -> UserModel:
         password_updated_at=timestamp_to_string(user.password_updated_at),
         deactivated_at=timestamp_to_string(user.deactivated_at),
         creator_id=None if user.creator_id is None else str(user.creator_id),
+    )
+
+
+def patient_to_model(patient: Patient) -> PatientModel:
+    return PatientModel(
+        id=str(patient.id),
+        local_id=str(patient.local_id),
+        clinical_record_number=patient.clinical_record_number,
+        created_at=timestamp_to_string(patient.created_at),
+    )
+
+
+def patient_to_domain(model: PatientModel) -> Patient:
+    return Patient(
+        id=UUID(model.id),
+        local_id=UUID(model.local_id),
+        clinical_record_number=model.clinical_record_number,
+        created_at=string_to_timestamp(model.created_at),
+    )
+
+
+def room_to_model(room: Room) -> RoomModel:
+    return RoomModel(
+        id=str(room.id),
+        local_id=str(room.local_id),
+        code=room.code,
+        name=room.name,
+        active=room.active,
+    )
+
+
+def room_to_domain(model: RoomModel) -> Room:
+    return Room(
+        id=UUID(model.id),
+        local_id=UUID(model.local_id),
+        code=model.code,
+        name=model.name,
+        active=model.active,
+    )
+
+
+def resource_to_model(resource: Resource) -> ResourceModel:
+    return ResourceModel(
+        id=str(resource.id),
+        local_id=str(resource.local_id),
+        barcode=resource.barcode,
+        category=resource.category.value,
+        package_info=json_to_string(resource.package_info),
+        reception_date=date_to_string(resource.reception_date),
+        due_date=optional_date_to_string(resource.due_date),
+    )
+
+
+def resource_to_domain(model: ResourceModel) -> Resource:
+    return Resource(
+        id=UUID(model.id),
+        local_id=UUID(model.local_id),
+        barcode=model.barcode,
+        category=ResourceCategory(model.category),
+        package_info=string_to_json(model.package_info),
+        reception_date=string_to_date(model.reception_date),
+        due_date=optional_string_to_date(model.due_date),
+    )
+
+
+def worker_to_model(worker: Worker) -> WorkerModel:
+    return WorkerModel(
+        id=str(worker.id),
+        local_id=str(worker.local_id),
+        name=worker.name,
+        specialty=worker.specialty.value,
+        active=worker.active,
+        user_id=None if worker.user_id is None else str(worker.user_id),
+    )
+
+
+def worker_to_domain(model: WorkerModel) -> Worker:
+    return Worker(
+        id=UUID(model.id),
+        local_id=UUID(model.local_id),
+        name=model.name,
+        specialty=WorkerSpecialty(model.specialty),
+        active=model.active,
+        user_id=None if model.user_id is None else UUID(model.user_id),
+    )
+
+
+def procedure_to_model(procedure: ProcedureType) -> ProcedureTypeModel:
+    return ProcedureTypeModel(
+        id=str(procedure.id),
+        local_id=str(procedure.local_id),
+        code=procedure.code,
+        name=procedure.name,
+        duration_minutes=procedure.duration_minutes,
+        required_specialties=codes_to_string(procedure.required_specialties),
+        required_resource_categories=codes_to_string(procedure.required_resource_categories),
+        required_equipment=codes_to_string(procedure.required_equipment),
+    )
+
+
+def procedure_to_domain(model: ProcedureTypeModel) -> ProcedureType:
+    return ProcedureType(
+        id=UUID(model.id),
+        local_id=UUID(model.local_id),
+        code=model.code,
+        name=model.name,
+        duration_minutes=model.duration_minutes,
+        required_specialties=[WorkerSpecialty(value) for value in string_to_codes(model.required_specialties)],
+        required_resource_categories=[ResourceCategory(value) for value in string_to_codes(model.required_resource_categories)],
+        required_equipment=string_to_codes(model.required_equipment),
+    )
+
+
+def audit_event_to_model(event: AuditEvent) -> AuditEventModel:
+    return AuditEventModel(
+        id=str(uuid4()),
+        actor_id=str(event.actor_id),
+        action=event.action,
+        entity_type=event.entity_type,
+        entity_id=str(event.entity_id),
+        occurred_at=timestamp_to_string(event.occurred_at),
     )
 
 

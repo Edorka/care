@@ -57,6 +57,26 @@ class SqlClinicLocalRepository:
     def get(self, clinic_id: UUID, local_id: UUID) -> ClinicLocal:
         return local_to_domain(self._model_or_raise(clinic_id, local_id))
 
+    def get_by_url_name(self, clinic_id: UUID, url_name: str) -> ClinicLocal:
+        model = self.session.scalar(
+            select(ClinicLocalModel).where(
+                ClinicLocalModel.clinic_id == str(clinic_id),
+                ClinicLocalModel.url_name == url_name,
+            )
+        )
+        if model is None:
+            raise LocalNotFound(url_name)
+        return local_to_domain(model)
+
+    def url_name_exists(self, clinic_id: UUID, url_name: str, excluding_id: UUID | None = None) -> bool:
+        query = select(ClinicLocalModel.id).where(
+            ClinicLocalModel.clinic_id == str(clinic_id),
+            ClinicLocalModel.url_name == url_name,
+        )
+        if excluding_id is not None:
+            query = query.where(ClinicLocalModel.id != str(excluding_id))
+        return self.session.scalar(query) is not None
+
     def list_for_clinic(self, clinic_id: UUID) -> list[ClinicLocal]:
         query = select(ClinicLocalModel).where(ClinicLocalModel.clinic_id == str(clinic_id)).order_by(ClinicLocalModel.name)
         return [local_to_domain(model) for model in self.session.scalars(query).all()]
@@ -65,6 +85,7 @@ class SqlClinicLocalRepository:
         model = self._model_or_raise(local.clinic_id, local.id)
         model.name = local.name
         model.telephone = local.telephone
+        model.url_name = local.url_name
         model.address = local.address
         self.session.commit()
 

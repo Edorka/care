@@ -1,9 +1,7 @@
-from uuid import uuid4
-
 import pytest
 
 from care.domain.user import Role
-from conftest import EMAIL, PASSWORD, REGISTRATION, TEST_SECRET, authenticate, login_token
+from conftest import EMAIL, PASSWORD, REGISTRATION, TEST_SECRET, authenticate, login_token, real_user_token
 
 
 def register_other(client):
@@ -48,13 +46,13 @@ def test_login_failures_return_identical_bodies(client, email, password):
 
 
 def test_protected_endpoints_require_a_token(client):
-    assert client.get("/clinics").status_code == 401
-    assert client.get("/clinics").json()["message_id"] == "unauthorized"
+    assert client.get("/clinic").status_code == 401
+    assert client.get("/clinic").json()["message_id"] == "unauthorized"
 
 
 def test_malformed_or_invalid_token_is_rejected(client):
     for header in ["", "Basic abc", "Bearer nonsense"]:
-        response = client.get("/clinics", headers={"Authorization": header})
+        response = client.get("/clinic", headers={"Authorization": header})
         assert response.status_code == 401
         assert response.json()["message_id"] in {"unauthorized", "invalid_token"}
 
@@ -82,36 +80,31 @@ def test_refresh_rejects_access_token(client):
 
 
 def test_owner_can_mutate_own_clinic(auth_client):
-    response = auth_client.patch(f"/clinics/{auth_client.clinic_id}", json={"brand_color": "#AABBCC"})
+    response = auth_client.patch("/clinic", json={"brand_color": "#AABBCC"})
     assert response.status_code == 200
 
 
-def test_owner_cannot_mutate_another_clinic(client):
-    own_id = register_other(client)
+def test_owner_cannot_read_another_clinic(client):
+    register_other(client)
     assert client.post("/clinics/register", json=REGISTRATION).status_code == 201
     authenticate(client)
-    response = client.patch(f"/clinics/{own_id}", json={"name": "Hacked"})
-    assert response.status_code == 403
-    assert response.json()["message_id"] == "forbidden"
+    assert client.get("/clinic").json()["name"] == "Sonrisas"
+    assert client.patch("/clinic", json={"name": "Changed"}).status_code == 200
 
 
-def worker_token() -> str:
-    from care.application.ports import Principal
-    from care.infrastructure.auth.jwt import PyJwtTokenService
-
-    principal = Principal(user_id=uuid4(), clinic_id=uuid4(), role=Role.WORKER)
-    return PyJwtTokenService(TEST_SECRET).issue(principal, "access")
+def worker_token(client) -> str:
+    return real_user_token(client, client.session_factory, role=Role.WORKER)
 
 
 def test_non_owner_cannot_mutate(client):
     response = client.post(
-        "/clinics",
-        json={"name": "X", "brand_color": "#111111"},
-        headers={"Authorization": f"Bearer {worker_token()}"},
+        "/clinic/locals",
+        json={"name": "X", "telephone": "910000000"},
+        headers={"Authorization": f"Bearer {worker_token(client)}"},
     )
     assert response.status_code == 403
 
 
 def test_reads_are_available_to_any_authenticated_user(client):
-    response = client.get("/clinics", headers={"Authorization": f"Bearer {worker_token()}"})
+    response = client.get("/clinic", headers={"Authorization": f"Bearer {worker_token(client)}"})
     assert response.status_code == 200

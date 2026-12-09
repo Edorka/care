@@ -1,0 +1,184 @@
+from typing import Callable
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from care.application.ports import AuditEvent
+from care.domain.clinic_catalog import (
+    BarcodeExists,
+    ClinicalRecordNumberExists,
+    Patient,
+    PatientNotFound,
+    ProcedureCodeExists,
+    ProcedureNotFound,
+    ProcedureType,
+    Resource,
+    ResourceNotFound,
+    Room,
+    RoomCodeExists,
+    RoomNotFound,
+    Worker,
+    WorkerNotFound,
+)
+from care.infrastructure.persistence.models import (
+    AuditEventModel,
+    PatientModel,
+    ProcedureTypeModel,
+    ResourceModel,
+    RoomModel,
+    WorkerModel,
+    audit_event_to_model,
+    codes_to_string,
+    patient_to_domain,
+    patient_to_model,
+    procedure_to_domain,
+    procedure_to_model,
+    resource_to_domain,
+    resource_to_model,
+    room_to_domain,
+    room_to_model,
+    worker_to_domain,
+    worker_to_model,
+)
+
+
+class SqlLocalScopedRepository:
+    model: type
+    not_found: type[Exception]
+    conflict: type[Exception] | None = None
+    to_model: Callable
+    to_domain: Callable
+    assign: Callable
+    order_by: str = "id"
+
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def add(self, entity) -> None:
+        try:
+            self.session.add(self.to_model(entity))
+            self.session.commit()
+        except IntegrityError:
+            self.session.rollback()
+            if self.conflict is not None:
+                raise self.conflict() from None
+            raise
+
+    def get(self, local_id: UUID, entity_id: UUID):
+        return self.to_domain(self._model_or_raise(local_id, entity_id))
+
+    def list_for_local(self, local_id: UUID) -> list:
+        query = (
+            select(self.model)
+            .where(self.model.local_id == str(local_id))
+            .order_by(getattr(self.model, self.order_by))
+        )
+        return [self.to_domain(model) for model in self.session.scalars(query).all()]
+
+    def save(self, entity) -> None:
+        model = self._model_or_raise(entity.local_id, entity.id)
+        self.assign(model, entity)
+        try:
+            self.session.commit()
+        except IntegrityError:
+            self.session.rollback()
+            if self.conflict is not None:
+                raise self.conflict() from None
+            raise
+
+    def delete(self, local_id: UUID, entity_id: UUID) -> None:
+        self.session.delete(self._model_or_raise(local_id, entity_id))
+        self.session.commit()
+
+    def _model_or_raise(self, local_id: UUID, entity_id: UUID):
+        model = self.session.get(self.model, str(entity_id))
+        if model is None or model.local_id != str(local_id):
+            raise self.not_found(str(entity_id))
+        return model
+
+
+class SqlPatientRepository(SqlLocalScopedRepository):
+    model = PatientModel
+    not_found = PatientNotFound
+    conflict = ClinicalRecordNumberExists
+    to_model = staticmethod(patient_to_model)
+    to_domain = staticmethod(patient_to_domain)
+    order_by = "clinical_record_number"
+
+    @staticmethod
+    def assign(model, patient: Patient) -> None:
+        model.clinical_record_number = patient.clinical_record_number
+
+
+class SqlRoomRepository(SqlLocalScopedRepository):
+    model = RoomModel
+    not_found = RoomNotFound
+    conflict = RoomCodeExists
+    to_model = staticmethod(room_to_model)
+    to_domain = staticmethod(room_to_domain)
+    order_by = "code"
+
+    @staticmethod
+    def assign(model, room: Room) -> None:
+        model.code = room.code
+        model.name = room.name
+        model.active = room.active
+
+
+class SqlResourceRepository(SqlLocalScopedRepository):
+    model = ResourceModel
+    not_found = ResourceNotFound
+    conflict = BarcodeExists
+    to_model = staticmethod(resource_to_model)
+    to_domain = staticmethod(resource_to_domain)
+    order_by = "barcode"
+
+    @staticmethod
+    def assign(model, resource: Resource) -> None:
+        model.barcode = resource.barcode
+        model.category = resource.category.value
+        model.due_date = None if resource.due_date is None else resource.due_date.isoformat()
+
+
+class SqlWorkerRepository(SqlLocalScopedRepository):
+    model = WorkerModel
+    not_found = WorkerNotFound
+    to_model = staticmethod(worker_to_model)
+    to_domain = staticmethod(worker_to_domain)
+    order_by = "name"
+
+    @staticmethod
+    def assign(model, worker: Worker) -> None:
+        model.name = worker.name
+        model.specialty = worker.specialty.value
+        model.active = worker.active
+        model.user_id = None if worker.user_id is None else str(worker.user_id)
+
+
+class SqlProcedureTypeRepository(SqlLocalScopedRepository):
+    model = ProcedureTypeModel
+    not_found = ProcedureNotFound
+    conflict = ProcedureCodeExists
+    to_model = staticmethod(procedure_to_model)
+    to_domain = staticmethod(procedure_to_domain)
+    order_by = "code"
+
+    @staticmethod
+    def assign(model, procedure: ProcedureType) -> None:
+        model.code = procedure.code
+        model.name = procedure.name
+        model.duration_minutes = procedure.duration_minutes
+        model.required_specialties = codes_to_string(procedure.required_specialties)
+        model.required_resource_categories = codes_to_string(procedure.required_resource_categories)
+        model.required_equipment = codes_to_string(procedure.required_equipment)
+
+
+class SqlAuditEventRepository:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def add(self, event: AuditEvent) -> None:
+        self.session.add(audit_event_to_model(event))
+        self.session.commit()

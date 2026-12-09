@@ -19,23 +19,29 @@ def register(client, **overrides):
     return client.post("/clinics/register", json=payload)
 
 
-def test_registration_returns_all_three_ids(client):
+def test_registration_returns_all_ids_and_url_name(client):
     response = register(client)
     assert response.status_code == 201
-    assert set(response.json()) == {"clinic_id", "local_id", "owner_id"}
+    assert set(response.json()) == {"clinic_id", "local_id", "owner_id", "url_name"}
+    assert response.json()["url_name"] == "centro"
+
+
+def test_registration_url_name_folds_accents(client):
+    response = register(client, local={"name": "Clínica Niños del Sur", "telephone": "+34910000000"})
+    assert response.json()["url_name"] == "clinica-ninos-del-sur"
 
 
 def test_registration_stores_optional_address(client):
     body = register(client, local={**PAYLOAD["local"], "address": "  Calle Mayor 1  "}).json()
     authenticate(client)
-    local = client.get(f"/clinics/{body['clinic_id']}/locals").json()[0]
+    local = client.get("/clinic/locals").json()[0]
     assert local["address"] == "Calle Mayor 1"
 
 
 def test_registration_without_address_returns_null(client):
-    body = register(client).json()
+    register(client)
     authenticate(client)
-    local = client.get(f"/clinics/{body['clinic_id']}/locals").json()[0]
+    local = client.get("/clinic/locals").json()[0]
     assert local["address"] is None
 
 
@@ -49,8 +55,9 @@ def test_registration_response_never_exposes_secrets(client):
 def test_registered_rows_are_visible_through_existing_endpoints(client):
     body = register(client).json()
     authenticate(client)
-    assert client.get(f"/clinics/{body['clinic_id']}").json()["name"] == "Sonrisas"
-    assert client.get(f"/clinics/{body['clinic_id']}/locals").json()[0]["name"] == "Centro"
+    assert client.get("/clinic").json()["name"] == "Sonrisas"
+    assert client.get("/clinic/locals").json()[0]["name"] == "Centro"
+    assert client.get(f"/clinic/locals/{body['url_name']}").json()["name"] == "Centro"
 
 
 def test_duplicate_email_returns_translated_409_and_creates_no_rows(client):
@@ -59,7 +66,7 @@ def test_duplicate_email_returns_translated_409_and_creates_no_rows(client):
     assert duplicate.status_code == 409
     assert duplicate.json()["message_id"] == "email_already_exists"
     authenticate(client)
-    assert len(client.get("/clinics").json()) == 1
+    assert len(client.get("/clinic/locals").json()) == 1
 
 
 def test_duplicate_email_error_is_localized(client):
@@ -84,8 +91,8 @@ def test_invalid_owner_fields_return_translated_422(client, owner_field, value, 
     assert response.json()["message_id"] == message_id
 
 
-def test_existing_clinic_endpoint_requires_authentication(client):
-    assert client.post("/clinics", json=PAYLOAD["clinic"]).status_code == 401
+def test_removed_clinic_creation_route_is_gone(client):
+    assert client.post("/clinics", json=PAYLOAD["clinic"]).status_code == 404
     assert register(client).status_code == 201
     authenticate(client)
-    assert client.post("/clinics", json=PAYLOAD["clinic"]).status_code == 201
+    assert client.post("/clinics", json=PAYLOAD["clinic"]).status_code == 404

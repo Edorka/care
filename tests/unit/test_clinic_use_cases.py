@@ -43,6 +43,20 @@ class FakeClinicLocalRepository:
             raise LocalNotFound(str(local_id))
         return local
 
+    def get_by_url_name(self, clinic_id, url_name):
+        for local in self.stored.values():
+            if local.clinic_id == clinic_id and local.url_name == url_name:
+                return local
+        raise LocalNotFound(url_name)
+
+    def url_name_exists(self, clinic_id, url_name, excluding_id=None):
+        return any(
+            local.clinic_id == clinic_id
+            and local.url_name == url_name
+            and local.id != excluding_id
+            for local in self.stored.values()
+        )
+
     def list_for_clinic(self, clinic_id):
         return sorted((local for local in self.stored.values() if local.clinic_id == clinic_id), key=lambda local: local.name)
 
@@ -97,3 +111,35 @@ def test_local_crud_flow(clinics, locals_):
     use_cases.delete_local(locals_, clinic.id, first.id)
     with pytest.raises(LocalNotFound):
         use_cases.get_local(locals_, clinic.id, first.id)
+
+
+def test_slug_collisions_get_suffixed(clinics, locals_):
+    clinic = use_cases.create_clinic(clinics, "Alfa", "#111111")
+    first = use_cases.add_local(clinics, locals_, clinic.id, "Centro", "910000001")
+    second = use_cases.add_local(clinics, locals_, clinic.id, "Centro", "910000002")
+    third = use_cases.add_local(clinics, locals_, clinic.id, "Centro", "910000003")
+    assert [first.url_name, second.url_name, third.url_name] == ["centro", "centro-2", "centro-3"]
+
+
+def test_rename_excludes_own_slug_from_collision_check(clinics, locals_):
+    clinic = use_cases.create_clinic(clinics, "Alfa", "#111111")
+    local = use_cases.add_local(clinics, locals_, clinic.id, "Centro", "910000001")
+    updated = use_cases.update_local(locals_, clinic.id, local.id, name="Centro", telephone=None)
+    assert updated.url_name == "centro"
+
+
+def test_rename_to_taken_slug_gets_suffix(clinics, locals_):
+    clinic = use_cases.create_clinic(clinics, "Alfa", "#111111")
+    first = use_cases.add_local(clinics, locals_, clinic.id, "Centro", "910000001")
+    second = use_cases.add_local(clinics, locals_, clinic.id, "Norte", "910000002")
+    updated = use_cases.update_local(locals_, clinic.id, second.id, name="Centro", telephone=None)
+    assert updated.url_name == "centro-2"
+    assert first.url_name == "centro"
+
+
+def test_slugs_are_unique_per_clinic(clinics, locals_):
+    first_clinic = use_cases.create_clinic(clinics, "Alfa", "#111111")
+    second_clinic = use_cases.create_clinic(clinics, "Beta", "#222222")
+    first = use_cases.add_local(clinics, locals_, first_clinic.id, "Centro", "910000001")
+    second = use_cases.add_local(clinics, locals_, second_clinic.id, "Centro", "910000002")
+    assert first.url_name == second.url_name == "centro"

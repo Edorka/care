@@ -46,3 +46,7 @@ class SqlUserLookup:
     def get_by_email(self, email: str):
         model = self.session.scalar(select(UserModel).where(UserModel.email == email))
         return None if model is None else user_to_domain(model)
+
+    def get_by_id(self, user_id):
+        model = self.session.get(UserModel, str(user_id))
+        return None if model is None else user_to_domain(model)

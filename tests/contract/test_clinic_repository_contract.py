@@ -81,5 +81,43 @@ def test_local_save_persists_changes(clinics, locals_):
     local = ClinicLocal.register(clinic.id, "Centro", "+34910000000")
     locals_.add(local)
     local.change_telephone("+34910000009")
+    local.rename("Nuevo Centro")
     locals_.save(local)
     assert locals_.get(clinic.id, local.id).telephone == "+34910000009"
+    assert locals_.get(clinic.id, local.id).url_name == "nuevo-centro"
+
+
+def test_get_by_url_name_is_scoped_to_clinic(clinics, locals_):
+    owner = Clinic.register("Owner", "#000000")
+    other = Clinic.register("Other", "#111111")
+    clinics.add(owner)
+    clinics.add(other)
+    local = ClinicLocal.register(owner.id, "Centro", "+34910000000")
+    locals_.add(local)
+    assert locals_.get_by_url_name(owner.id, "centro") == local
+    with pytest.raises(LocalNotFound):
+        locals_.get_by_url_name(other.id, "centro")
+
+
+def test_url_name_exists_respects_excluding_id(clinics, locals_):
+    clinic = Clinic.register("Owner", "#000000")
+    clinics.add(clinic)
+    local = ClinicLocal.register(clinic.id, "Centro", "+34910000000")
+    locals_.add(local)
+    assert locals_.url_name_exists(clinic.id, "centro") is True
+    assert locals_.url_name_exists(clinic.id, "centro", local.id) is False
+    assert locals_.url_name_exists(clinic.id, "norte") is False
+
+
+def test_same_slug_is_allowed_in_different_clinics(clinics, locals_):
+    owner = Clinic.register("Owner", "#000000")
+    other = Clinic.register("Other", "#111111")
+    clinics.add(owner)
+    clinics.add(other)
+    first = ClinicLocal.register(owner.id, "Centro", "+34910000000")
+    second = ClinicLocal.register(other.id, "Centro", "+34910000001")
+    locals_.add(first)
+    locals_.add(second)
+    assert first.url_name == second.url_name == "centro"
+    assert locals_.get_by_url_name(owner.id, "centro").id == first.id
+    assert locals_.get_by_url_name(other.id, "centro").id == second.id

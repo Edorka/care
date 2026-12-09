@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
@@ -28,6 +29,20 @@ class ClinicRegistrationRepository(Protocol):
 
 class UserLookup(Protocol):
     def get_by_email(self, email: str) -> User | None: ...
+    def get_by_id(self, user_id: UUID) -> User | None: ...
+
+
+@dataclass(frozen=True)
+class AuditEvent:
+    actor_id: UUID
+    action: str
+    entity_type: str
+    entity_id: UUID
+    occurred_at: datetime
+
+
+class AuditEventRepository(Protocol):
+    def add(self, event: AuditEvent) -> None: ...
 
 
 class TokenService(Protocol):
