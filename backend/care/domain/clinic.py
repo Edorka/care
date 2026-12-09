@@ -23,7 +23,12 @@ class EmptyName(ValueError):
     pass
 
 
+class InvalidAddress(ValueError):
+    pass
+
+
 BRAND_COLOR_PATTERN = re.compile(r"^#[0-9a-fA-F]{6}$")
+MAX_ADDRESS_LENGTH = 200
 
 
 def ensure_name(value: str) -> str:
@@ -45,6 +50,17 @@ def ensure_telephone(value: str) -> str:
     if not 4 <= len(telephone) <= 40:
         raise InvalidTelephone(value)
     return telephone
+
+
+def ensure_address(value: str | None) -> str | None:
+    if value is None:
+        return None
+    address = value.strip()
+    if not address:
+        return None
+    if len(address) > MAX_ADDRESS_LENGTH:
+        raise InvalidAddress()
+    return address
 
 
 @dataclass
@@ -70,13 +86,23 @@ class ClinicLocal:
     clinic_id: UUID
     name: str
     telephone: str
+    address: str | None = None
 
     @classmethod
-    def register(cls, clinic_id: UUID, name: str, telephone: str) -> "ClinicLocal":
-        return cls(id=uuid4(), clinic_id=clinic_id, name=ensure_name(name), telephone=ensure_telephone(telephone))
+    def register(cls, clinic_id: UUID, name: str, telephone: str, address: str | None = None) -> "ClinicLocal":
+        return cls(
+            id=uuid4(),
+            clinic_id=clinic_id,
+            name=ensure_name(name),
+            telephone=ensure_telephone(telephone),
+            address=ensure_address(address),
+        )
 
     def rename(self, name: str) -> None:
         self.name = ensure_name(name)
 
     def change_telephone(self, telephone: str) -> None:
         self.telephone = ensure_telephone(telephone)
+
+    def change_address(self, address: str | None) -> None:
+        self.address = ensure_address(address)

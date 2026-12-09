@@ -65,6 +65,7 @@ class SqlClinicLocalRepository:
         model = self._model_or_raise(local.clinic_id, local.id)
         model.name = local.name
         model.telephone = local.telephone
+        model.address = local.address
         self.session.commit()
 
     def delete(self, clinic_id: UUID, local_id: UUID) -> None:

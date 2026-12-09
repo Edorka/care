@@ -148,6 +148,20 @@ button:disabled {
   cursor: default;
 }
 
+.nav {
+  margin: 1.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+.nav a {
+  color: var(--color-primary);
+}
+
+.nav a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .status {
   margin-top: 1rem;
   font-size: 0.9rem;
@@ -156,11 +170,4 @@ button:disabled {
 
 .status.error {
   color: #a32020;
-}
-
-.result {
-  margin: 0.3rem 0 0;
-  font-family: ui-monospace, monospace;
-  font-size: 0.8rem;
-  word-break: break-all;
 }

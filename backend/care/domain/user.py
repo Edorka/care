@@ -25,6 +25,18 @@ class EmailAlreadyExists(Exception):
     pass
 
 
+class InvalidCredentials(Exception):
+    pass
+
+
+class InvalidToken(Exception):
+    pass
+
+
+class Forbidden(Exception):
+    pass
+
+
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MIN_PASSWORD_LENGTH = 12
 

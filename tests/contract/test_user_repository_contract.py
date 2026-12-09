@@ -5,7 +5,7 @@ from care.domain.clinic import Clinic, ClinicLocal
 from care.domain.user import EmailAlreadyExists, Role, User
 from care.infrastructure.persistence.clinic_registration_repository_sql import SqlClinicRegistrationRepository
 from care.infrastructure.persistence.models import ClinicLocalModel, ClinicModel, UserModel, user_to_domain
-from care.infrastructure.persistence.user_repository_sql import ScryptPasswordHasher
+from care.infrastructure.persistence.user_repository_sql import ScryptPasswordHasher, SqlUserLookup
 
 
 @pytest.fixture
@@ -53,6 +53,22 @@ def test_user_roundtrip_preserves_lifecycle_fields(registrations):
     assert loaded.password_updated_at == fields["owner"].password_updated_at
     loaded.reactivate()
     assert loaded.is_active
+
+
+def test_lookup_by_normalized_email_returns_the_user(registrations, hasher):
+    repository, session = registrations
+    fields = stage(password_hash=hasher.hash("ValidPass12!"))
+    repository.add(**fields)
+
+    found = SqlUserLookup(session).get_by_email("ana@example.com")
+    assert found.id == fields["owner"].id
+    assert found.role == Role.OWNER
+    assert hasher.verify("ValidPass12!", found.password_hash)
+
+
+def test_lookup_returns_none_for_unknown_email(registrations):
+    _repository, session = registrations
+    assert SqlUserLookup(session).get_by_email("missing@example.com") is None
 
 
 def test_duplicate_email_rolls_back_every_row(registrations):

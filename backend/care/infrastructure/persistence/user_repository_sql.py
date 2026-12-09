@@ -3,6 +3,11 @@ import hashlib
 import hmac
 import secrets
 
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from care.infrastructure.persistence.models import UserModel, user_to_domain
+
 SCRYPT_N = 2**14
 SCRYPT_R = 8
 SCRYPT_P = 1
@@ -32,3 +37,12 @@ class ScryptPasswordHasher:
             return False
         actual = hashlib.scrypt(plain.encode(), salt=salt, n=n, r=r, p=p)
         return hmac.compare_digest(actual, expected)
+
+
+class SqlUserLookup:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def get_by_email(self, email: str):
+        model = self.session.scalar(select(UserModel).where(UserModel.email == email))
+        return None if model is None else user_to_domain(model)

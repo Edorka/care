@@ -28,6 +28,7 @@ class ClinicLocalModel(Base):
     clinic_id: Mapped[str] = mapped_column(String(36), ForeignKey("clinics.id", ondelete="CASCADE"), nullable=False)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     telephone: Mapped[str] = mapped_column(String(40), nullable=False)
+    address: Mapped[str | None] = mapped_column(String(200), nullable=True)
 
 
 class UserModel(Base):
@@ -56,11 +57,23 @@ def clinic_to_domain(model: ClinicModel) -> Clinic:
 
 
 def local_to_model(local: ClinicLocal) -> ClinicLocalModel:
-    return ClinicLocalModel(id=str(local.id), clinic_id=str(local.clinic_id), name=local.name, telephone=local.telephone)
+    return ClinicLocalModel(
+        id=str(local.id),
+        clinic_id=str(local.clinic_id),
+        name=local.name,
+        telephone=local.telephone,
+        address=local.address,
+    )
 
 
 def local_to_domain(model: ClinicLocalModel) -> ClinicLocal:
-    return ClinicLocal(id=UUID(model.id), clinic_id=UUID(model.clinic_id), name=model.name, telephone=model.telephone)
+    return ClinicLocal(
+        id=UUID(model.id),
+        clinic_id=UUID(model.clinic_id),
+        name=model.name,
+        telephone=model.telephone,
+        address=model.address,
+    )
 
 
 def timestamp_to_string(value: datetime | None) -> str | None:

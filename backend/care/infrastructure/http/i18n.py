@@ -10,6 +10,11 @@ CATALOGS: dict[str, dict[str, str]] = {
         "invalid_email": "Email must be a valid address",
         "invalid_password": "Password must be at least 12 characters and include an uppercase letter, a number and a symbol",
         "email_already_exists": "An account with this email already exists",
+        "invalid_credentials": "The email or password is incorrect",
+        "unauthorized": "Authentication is required",
+        "invalid_token": "The token is invalid or has expired",
+        "forbidden": "You are not allowed to perform this action",
+        "invalid_address": "The address must not exceed 200 characters",
     },
     "es": {
         "clinic_not_found": "Clínica no encontrada",
@@ -20,6 +25,11 @@ CATALOGS: dict[str, dict[str, str]] = {
         "invalid_email": "El correo electrónico debe ser una dirección válida",
         "invalid_password": "La contraseña debe tener al menos 12 caracteres e incluir una mayúscula, un número y un símbolo",
         "email_already_exists": "Ya existe una cuenta con este correo electrónico",
+        "invalid_credentials": "El correo electrónico o la contraseña son incorrectos",
+        "unauthorized": "Se requiere autenticación",
+        "invalid_token": "El token no es válido o ha caducado",
+        "forbidden": "No tiene permiso para realizar esta acción",
+        "invalid_address": "La dirección no puede superar los 200 caracteres",
     },
 }
 

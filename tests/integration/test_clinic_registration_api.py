@@ -1,5 +1,7 @@
 import pytest
 
+from conftest import authenticate
+
 PAYLOAD = {
     "clinic": {"name": "Sonrisas", "brand_color": "#0F8B8D"},
     "local": {"name": "Centro", "telephone": "+34910000000"},
@@ -23,6 +25,20 @@ def test_registration_returns_all_three_ids(client):
     assert set(response.json()) == {"clinic_id", "local_id", "owner_id"}
 
 
+def test_registration_stores_optional_address(client):
+    body = register(client, local={**PAYLOAD["local"], "address": "  Calle Mayor 1  "}).json()
+    authenticate(client)
+    local = client.get(f"/clinics/{body['clinic_id']}/locals").json()[0]
+    assert local["address"] == "Calle Mayor 1"
+
+
+def test_registration_without_address_returns_null(client):
+    body = register(client).json()
+    authenticate(client)
+    local = client.get(f"/clinics/{body['clinic_id']}/locals").json()[0]
+    assert local["address"] is None
+
+
 def test_registration_response_never_exposes_secrets(client):
     body = register(client).json()
     assert "password" not in str(body)
@@ -32,6 +48,7 @@ def test_registration_response_never_exposes_secrets(client):
 
 def test_registered_rows_are_visible_through_existing_endpoints(client):
     body = register(client).json()
+    authenticate(client)
     assert client.get(f"/clinics/{body['clinic_id']}").json()["name"] == "Sonrisas"
     assert client.get(f"/clinics/{body['clinic_id']}/locals").json()[0]["name"] == "Centro"
 
@@ -41,6 +58,7 @@ def test_duplicate_email_returns_translated_409_and_creates_no_rows(client):
     duplicate = register(client, clinic={"name": "Otra", "brand_color": "#111111"})
     assert duplicate.status_code == 409
     assert duplicate.json()["message_id"] == "email_already_exists"
+    authenticate(client)
     assert len(client.get("/clinics").json()) == 1
 
 
@@ -66,5 +84,8 @@ def test_invalid_owner_fields_return_translated_422(client, owner_field, value, 
     assert response.json()["message_id"] == message_id
 
 
-def test_existing_clinic_endpoint_still_works(client):
+def test_existing_clinic_endpoint_requires_authentication(client):
+    assert client.post("/clinics", json=PAYLOAD["clinic"]).status_code == 401
+    assert register(client).status_code == 201
+    authenticate(client)
     assert client.post("/clinics", json=PAYLOAD["clinic"]).status_code == 201

@@ -32,9 +32,9 @@ def delete_clinic(clinics: ClinicRepository, clinic_id: UUID) -> None:
     clinics.delete(clinic_id)
 
 
-def add_local(clinics: ClinicRepository, locals_: ClinicLocalRepository, clinic_id: UUID, name: str, telephone: str) -> ClinicLocal:
+def add_local(clinics: ClinicRepository, locals_: ClinicLocalRepository, clinic_id: UUID, name: str, telephone: str, address: str | None = None) -> ClinicLocal:
     clinics.get(clinic_id)
-    local = ClinicLocal.register(clinic_id, name, telephone)
+    local = ClinicLocal.register(clinic_id, name, telephone, address)
     locals_.add(local)
     return local
 
@@ -48,12 +48,14 @@ def get_local(locals_: ClinicLocalRepository, clinic_id: UUID, local_id: UUID) -
     return locals_.get(clinic_id, local_id)
 
 
-def update_local(locals_: ClinicLocalRepository, clinic_id: UUID, local_id: UUID, name: str | None, telephone: str | None) -> ClinicLocal:
+def update_local(locals_: ClinicLocalRepository, clinic_id: UUID, local_id: UUID, name: str | None, telephone: str | None, address: str | None = None) -> ClinicLocal:
     local = locals_.get(clinic_id, local_id)
     if name is not None:
         local.rename(name)
     if telephone is not None:
         local.change_telephone(telephone)
+    if address is not None:
+        local.change_address(address)
     locals_.save(local)
     return local
 

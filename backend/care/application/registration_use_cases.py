@@ -23,9 +23,10 @@ def register_clinic(
     owner_surname: str,
     email: str,
     password: str,
+    address: str | None = None,
 ) -> RegistrationResult:
     clinic = Clinic.register(name, brand_color)
-    local = ClinicLocal.register(clinic.id, local_name, telephone)
+    local = ClinicLocal.register(clinic.id, local_name, telephone, address)
     owner = User.register(owner_name, owner_surname, clinic.id, email, hasher.hash(ensure_password(password)))
     registrations.add(clinic, local, owner)
     return RegistrationResult(clinic=clinic, local=local, owner=owner)

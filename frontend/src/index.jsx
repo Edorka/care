@@ -1,6 +1,8 @@
 import { createRoot } from "react-dom/client";
 
-import App from "./App.jsx";
+import Login from "./Login.jsx";
+import Register from "./Register.jsx";
 import "./styles.css";
 
-createRoot(document.getElementById("root")).render(<App />);
+const View = window.location.pathname.replace(/\/+$/, "") === "/register" ? Register : Login;
+createRoot(document.getElementById("root")).render(<View />);

@@ -4,6 +4,7 @@ from care.domain.clinic import (
     Clinic,
     ClinicLocal,
     EmptyName,
+    InvalidAddress,
     InvalidBrandColor,
     InvalidTelephone,
 )
@@ -36,6 +37,29 @@ def test_local_registration_trims_telephone():
     clinic = Clinic.register("a", "#000000")
     local = ClinicLocal.register(clinic.id, "Centro", "  +34 91 000 00 00 ")
     assert local.telephone == "+34 91 000 00 00"
+
+
+def test_address_is_optional_and_normalized():
+    clinic = Clinic.register("a", "#000000")
+    local = ClinicLocal.register(clinic.id, "Centro", "910000000", "  Calle Mayor 1  ")
+    assert local.address == "Calle Mayor 1"
+    assert ClinicLocal.register(clinic.id, "Norte", "910000000").address is None
+    assert ClinicLocal.register(clinic.id, "Sur", "910000000", "   ").address is None
+
+
+def test_overlong_address_is_rejected():
+    clinic = Clinic.register("a", "#000000")
+    with pytest.raises(InvalidAddress):
+        ClinicLocal.register(clinic.id, "Centro", "910000000", "x" * 201)
+
+
+def test_change_address_revalidates():
+    clinic = Clinic.register("a", "#000000")
+    local = ClinicLocal.register(clinic.id, "Centro", "910000000")
+    local.change_address("Calle Nueva 2")
+    assert local.address == "Calle Nueva 2"
+    local.change_address(None)
+    assert local.address is None
 
 
 def test_clinic_updates_revalidate():

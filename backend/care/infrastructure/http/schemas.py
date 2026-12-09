@@ -22,11 +22,13 @@ class ClinicOut(BaseModel):
 class LocalCreate(BaseModel):
     name: str = Field(max_length=120)
     telephone: str
+    address: str | None = Field(default=None, max_length=200)
 
 
 class LocalUpdate(BaseModel):
     name: str | None = Field(default=None, max_length=120)
     telephone: str | None = None
+    address: str | None = Field(default=None, max_length=200)
 
 
 class LocalOut(BaseModel):
@@ -34,6 +36,7 @@ class LocalOut(BaseModel):
     clinic_id: UUID
     name: str
     telephone: str
+    address: str | None = None
 
 
 class OwnerCreate(BaseModel):
@@ -53,3 +56,19 @@ class RegistrationOut(BaseModel):
     clinic_id: UUID
     local_id: UUID
     owner_id: UUID
+
+
+class LoginIn(BaseModel):
+    email: str = Field(max_length=320)
+    password: str
+
+
+class RefreshIn(BaseModel):
+    refresh_token: str
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str
+    expires_in: int
