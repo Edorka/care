@@ -25,7 +25,7 @@
 ## Project Structure
 
 ```text
-src/[app]/
+backend/[app]/
   domain/          [entities + repository ports this feature adds]
   application/     [use cases + external ports this feature adds]
   infrastructure/  [adapters implementing those ports]

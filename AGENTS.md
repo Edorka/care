@@ -2,6 +2,10 @@
 
 This project is spec-driven (Spec Kit layout) and Python-based.
 
+The graphify skill is available for codebase questions (architecture, file
+relationships, project content). When `graphify-out/` exists, treat such
+questions as graphify queries first.
+
 Before any change, read `.specify/memory/constitution.md`. Its principles are
 non-negotiable: privacy by design (GDPR Art. 9), hexagonal architecture,
 i18n, code brevity, spec-first.

@@ -1,0 +1,46 @@
+import pytest
+
+from care.domain.clinic import (
+    Clinic,
+    ClinicLocal,
+    EmptyName,
+    InvalidBrandColor,
+    InvalidTelephone,
+)
+
+
+def test_clinic_registration_normalizes_input():
+    clinic = Clinic.register("  Sonrisas  ", "#0F8B8D")
+    assert clinic.name == "Sonrisas"
+    assert clinic.brand_color == "#0f8b8d"
+
+
+@pytest.mark.parametrize("color", ["red", "#12345", "#1234567", "123456", "#GGHHII"])
+def test_invalid_brand_color_is_rejected(color):
+    with pytest.raises(InvalidBrandColor):
+        Clinic.register("Sonrisas", color)
+
+
+def test_blank_name_is_rejected():
+    with pytest.raises(EmptyName):
+        Clinic.register("   ", "#0f8b8d")
+
+
+@pytest.mark.parametrize("telephone", ["123", "x" * 41, "   "])
+def test_invalid_telephone_is_rejected(telephone):
+    with pytest.raises(InvalidTelephone):
+        ClinicLocal.register(Clinic.register("a", "#000000").id, "Centro", telephone)
+
+
+def test_local_registration_trims_telephone():
+    clinic = Clinic.register("a", "#000000")
+    local = ClinicLocal.register(clinic.id, "Centro", "  +34 91 000 00 00 ")
+    assert local.telephone == "+34 91 000 00 00"
+
+
+def test_clinic_updates_revalidate():
+    clinic = Clinic.register("Sonrisas", "#0f8b8d")
+    clinic.recolor("#FFAA00")
+    assert clinic.brand_color == "#ffaa00"
+    with pytest.raises(InvalidBrandColor):
+        clinic.recolor("blue")

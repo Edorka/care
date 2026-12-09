@@ -21,7 +21,7 @@ Patient data is special-category health data under GDPR Art. 9 (LOPDGDD applies)
 Dependencies point inward only. The domain never imports frameworks or infrastructure.
 
 ```
-src/<app>/
+backend/<app>/
   domain/           entities, value objects, domain errors, repository ports
   application/      use cases, DTOs, external service ports
   infrastructure/   adapters: db, http, messaging, auth; composition root

@@ -16,3 +16,6 @@ dist/
 # local dev database (dev databases never enter the repo)
 *.sqlite3
 *.db
+
+# generated knowledge graph
+graphify-out/

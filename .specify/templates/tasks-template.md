@@ -23,9 +23,9 @@ Format: `- [ ] [ID] [P?] [Story?] Description with exact file path`
 
 **Independent test**: [from spec]
 
-- [ ] T005 [P] [US1] [Entity] + repository port in `src/[app]/domain/...`
-- [ ] T006 [US1] [Use case] in `src/[app]/application/...`
-- [ ] T007 [P] [US1] [Adapter] in `src/[app]/infrastructure/...`
+- [ ] T005 [P] [US1] [Entity] + repository port in `backend/[app]/domain/...`
+- [ ] T006 [US1] [Use case] in `backend/[app]/application/...`
+- [ ] T007 [P] [US1] [Adapter] in `backend/[app]/infrastructure/...`
 - [ ] T008 [US1] Audit + privacy verification for spec's Privacy section
 - [ ] T009 [US1] Tests: unit (use case), contract (adapter)
 
