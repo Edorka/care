@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
+import Breadcrumbs from "./Breadcrumbs.jsx";
 import Icon from "./Icon.jsx";
 import { locale_options, persist_locale, resolve_locale, t } from "./messages.js";
 
@@ -48,7 +49,9 @@ export function Shell({ locale, change_locale, view, wide = false, showNotice = 
   return (
     <main className={wide ? "wide" : undefined}>
       <header>
-        <h1>{t(locale, `app.title.${view}`)}</h1>
+        {view === "clinic"
+          ? <Breadcrumbs locale={locale} fallback={t(locale, "app.title.clinic")} />
+          : <h1>{t(locale, `app.title.${view}`)}</h1>}
         <label htmlFor="locale">
           <span>{t(locale, "language.label")}</span>
           <select id="locale" value={locale} onChange={change_locale}>

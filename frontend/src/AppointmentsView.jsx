@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import {
-  Link,
   authenticated_delete,
   authenticated_get,
   clear_tokens,
@@ -90,7 +89,6 @@ export default function AppointmentsView() {
   return (
     <>
       <h2>{t(locale, "section.appointments")}</h2>
-      <Link locale={locale} to="/clinic" id="link.back_to_clinic" />
       <button type="button" className="create-appointment" onClick={() => setModal({ mode: "create" })}>
         <Icon name="plus" />
         <span>{t(locale, "action.create_appointment")}</span>

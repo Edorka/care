@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { Link as BackLink, authenticated_get, clear_tokens, use_locale } from "./App.jsx";
+import { authenticated_get, clear_tokens, use_locale } from "./App.jsx";
 import RoomCapabilities from "./RoomCapabilities.jsx";
 import { t } from "./messages.js";
 
@@ -33,7 +33,6 @@ export default function RoomView() {
   return (
     <>
       <h2>{room ? room.name : t(locale, "configure.rooms")}</h2>
-      <BackLink locale={locale} to={`/clinic/${encodeURIComponent(url_name)}/rooms`} id="link.back_to_rooms" />
       {room && <RoomCapabilities locale={locale} url_name={url_name} room={room} procedures={procedures} />}
     </>
   );

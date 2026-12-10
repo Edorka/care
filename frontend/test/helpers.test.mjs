@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { trail_for } from "../src/breadcrumb_trail.js";
 import { CATALOGS, LOCALES, locale_options, t } from "../src/messages.js";
 
 test("en and es catalogs have identical keys", () => {
@@ -42,4 +43,28 @@ test("en-US and en-GB produce different date ordering", () => {
 test("es-ES date is locale-aware", () => {
   const date = new Date("2026-12-09T12:00:00Z");
   assert.match(new Intl.DateTimeFormat("es-ES", { dateStyle: "full" }).format(date), /diciembre/i);
+});
+
+test("appointment trail is Clinic, local then section with only Clinic linked", () => {
+  const trail = trail_for("/clinic/centro/appointments", "en-US", "Centro");
+  assert.deepEqual(trail, [
+    { label: "Clinic", to: "/clinic" },
+    { label: "Centro", to: null },
+    { label: "Appointments", to: null },
+  ]);
+});
+
+test("room detail trail links Rooms one level up", () => {
+  const trail = trail_for("/clinic/centro/rooms/42", "es-ES", "Centro");
+  assert.deepEqual(trail, [
+    { label: "Clínica", to: "/clinic" },
+    { label: "Centro", to: null },
+    { label: "Salas", to: "/clinic/centro/rooms" },
+    { label: "42", to: null },
+  ]);
+});
+
+test("clinic home has no trail", () => {
+  assert.deepEqual(trail_for("/clinic", "en-US"), []);
+  assert.deepEqual(trail_for("/login", "en-US"), []);
 });

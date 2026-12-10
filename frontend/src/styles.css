@@ -327,13 +327,42 @@ main.wide {
   color: #555;
 }
 
-.back-link {
-  margin: 0 0 1rem;
+.breadcrumbs {
+  margin: 0;
   font-size: 0.9rem;
+  flex: 1;
 }
 
-.back-link a {
+.breadcrumbs ol {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+}
+
+.breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.breadcrumbs a {
   color: var(--color-primary);
+}
+
+.breadcrumbs a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.breadcrumb-separator {
+  color: #999;
+}
+
+.breadcrumbs [aria-current="page"] {
+  color: #555;
 }
 
 .item-list {

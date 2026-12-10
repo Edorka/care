@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { Link as BackLink, authenticated_get, clear_tokens, use_locale } from "./App.jsx";
+import { authenticated_get, clear_tokens, use_locale } from "./App.jsx";
 import CreateForm, { CREATE_FORMS } from "./CreateForm.jsx";
 import Icon from "./Icon.jsx";
 import { t } from "./messages.js";
@@ -67,7 +67,6 @@ export default function ManagementView({ section }) {
   return (
     <>
       <h2>{t(locale, SECTION_KEYS[section])}</h2>
-      <BackLink locale={locale} to="/clinic" id="link.back_to_clinic" />
       {section in CREATE_FORMS && (
         <CreateForm
           section={section}
