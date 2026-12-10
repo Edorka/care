@@ -46,6 +46,7 @@ from care.infrastructure.persistence.models import (
     resource_to_model,
     room_capability_to_domain,
     room_capability_to_model,
+    timestamp_to_string,
     room_to_domain,
     room_to_model,
     worker_to_domain,
@@ -220,6 +221,18 @@ class SqlAppointmentRepository:
 
     def add(self, appointment) -> None:
         self.session.add(appointment_to_model(appointment))
+        self.session.commit()
+
+    def save(self, appointment) -> None:
+        model = self.session.get(AppointmentModel, str(appointment.id))
+        if model is None or model.local_id != str(appointment.local_id):
+            raise AppointmentNotFound(str(appointment.id))
+        model.patient_id = str(appointment.patient_id)
+        model.procedure_type_id = str(appointment.procedure_type_id)
+        model.worker_id = str(appointment.worker_id)
+        model.room_id = str(appointment.room_id)
+        model.starts_at = timestamp_to_string(appointment.starts_at)
+        model.duration_minutes = appointment.duration_minutes
         self.session.commit()
 
     def get(self, local_id: UUID, appointment_id: UUID):

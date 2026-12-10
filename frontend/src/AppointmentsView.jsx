@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { Link, authenticated_get, clear_tokens, use_locale } from "./App.jsx";
-import CreateForm from "./CreateForm.jsx";
+import AppointmentForm from "./AppointmentForm.jsx";
 import { t } from "./messages.js";
 
 const SOURCE_ENDPOINTS = ["patients", "procedure-types", "workers", "rooms"];
@@ -13,6 +13,7 @@ export default function AppointmentsView() {
   const navigate = useNavigate();
   const [sources, setSources] = useState({});
   const [status, setStatus] = useState(null);
+  const [saved, setSaved] = useState(null);
 
   const base = `/clinic/locals/${encodeURIComponent(url_name)}`;
 
@@ -43,15 +44,24 @@ export default function AppointmentsView() {
 
   useEffect(() => { load_sources(); }, [load_sources]);
 
+  function on_saved(appointment) {
+    setSaved(appointment);
+  }
+
   return (
     <>
       <h2>{t(locale, "section.appointments")}</h2>
       <Link locale={locale} to="/clinic" id="link.back_to_clinic" />
-      <CreateForm
-        section="appointments"
-        url_name={url_name}
+      {saved && (
+        <p className="status success" role="status">
+          <a href={`/clinic/${encodeURIComponent(url_name)}/appointments/${saved.id}`}>{t(locale, "action.edit_appointment")}</a>
+        </p>
+      )}
+      <AppointmentForm
         locale={locale}
+        url_name={url_name}
         sources={sources}
+        on_saved={on_saved}
         on_status={setStatus}
       />
       {status && (

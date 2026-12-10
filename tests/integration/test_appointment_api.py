@@ -69,6 +69,72 @@ def test_adjacent_appointments_are_allowed(client):
     assert client.post(f"{base}/appointments", json=adjacent).status_code == 201
 
 
+def test_update_changes_fields_and_emits_audit(client):
+    base, payload = appointment_urls(client)
+    created = client.post(f"{base}/appointments", json=payload)
+    appointment_id = created.json()["id"]
+    other_room = client.post(f"{base}/rooms", json={"code": "R-APPT-UPD", "name": "Box 2"}).json()["id"]
+
+    response = client.patch(
+        f"{base}/appointments/{appointment_id}",
+        json={**payload, "room_id": other_room, "starts_at": "2026-12-10T11:00:00+00:00"},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["room_id"] == other_room
+    assert body["starts_at"] == "2026-12-10T11:00:00+00:00"
+    assert body["id"] == appointment_id
+    assert client.get(f"{base}/appointments/{appointment_id}").json() == body
+
+
+def test_update_emits_audit_without_patient_value(client):
+    from sqlalchemy import select
+    from care.infrastructure.persistence.models import AuditEventModel
+    base, payload = appointment_urls(client)
+    created = client.post(f"{base}/appointments", json=payload).json()
+
+    client.patch(f"{base}/appointments/{created['id']}", json=payload)
+
+    with client.session_factory() as session:
+        events = session.scalars(select(AuditEventModel)).all()
+    updates = [event for event in events if event.entity_type == "appointment" and event.action == "update"]
+    assert len(updates) == 1
+    assert updates[0].entity_id == created["id"]
+    assert "HC-APPT-1" not in repr(updates[0].__dict__)
+
+
+def test_update_rejects_overlap_with_other_appointment(client):
+    base, payload = appointment_urls(client)
+    first = client.post(f"{base}/appointments", json=payload).json()
+    other_room = client.post(f"{base}/rooms", json={"code": "R-APPT-U2", "name": "Box 3"}).json()["id"]
+    second = client.post(
+        f"{base}/appointments",
+        json={**payload, "room_id": other_room, "starts_at": "2026-12-10T12:00:00+00:00"},
+    ).json()
+
+    conflict = client.patch(
+        f"{base}/appointments/{second['id']}",
+        json={**payload, "starts_at": "2026-12-10T09:30:00+00:00"},
+    )
+
+    assert conflict.status_code == 409
+    assert conflict.json()["message_id"] == "appointment_conflict"
+    assert client.get(f"{base}/appointments/{second['id']}").json() == second
+
+
+def test_update_can_keep_same_interval(client):
+    base, payload = appointment_urls(client)
+    created = client.post(f"{base}/appointments", json=payload).json()
+
+    response = client.patch(
+        f"{base}/appointments/{created['id']}",
+        json={**payload, "worker_id": created["worker_id"]},
+    )
+
+    assert response.status_code == 200
+
+
 def test_conflict_ignores_unrelated_room_and_worker(client):
     base, payload = appointment_urls(client)
     assert client.post(f"{base}/appointments", json=payload).status_code == 201

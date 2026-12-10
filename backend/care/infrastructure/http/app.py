@@ -14,6 +14,7 @@ from care.application.appointment_use_cases import (
     delete_appointment,
     get_appointment,
     list_appointments,
+    update_appointment,
 )
 from care.application.login_use_cases import login, refresh
 from care.application.ports import Principal, TokenService
@@ -65,6 +66,7 @@ from care.infrastructure.http.origins import allowed_origin_from_env
 from care.infrastructure.http.schemas import (
     AppointmentCreate,
     AppointmentOut,
+    AppointmentUpdate,
     ClinicOut,
     ClinicRegister,
     ClinicUpdate,
@@ -514,6 +516,16 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
         local_id = resolve_local(url_name, session, principal).id
         return appointment_out(get_appointment(
             SqlAppointmentRepository(session), SqlAuditEventRepository(session), principal.user_id, local_id, appointment_id,
+        ))
+
+    @app.patch("/clinic/locals/{url_name}/appointments/{appointment_id}", response_model=AppointmentOut, dependencies=[owner])
+    def update_appointment_route(url_name: str, appointment_id: UUID, payload: AppointmentUpdate, session: Session = session_dependency, principal: Principal = authenticated) -> AppointmentOut:
+        local_id = resolve_local(url_name, session, principal).id
+        return appointment_out(update_appointment(
+            SqlAppointmentRepository(session), SqlPatientRepository(session), SqlProcedureTypeRepository(session),
+            SqlWorkerRepository(session), SqlRoomRepository(session), SqlAuditEventRepository(session),
+            principal.user_id, local_id, appointment_id, payload.patient_id, payload.procedure_type_id,
+            payload.worker_id, payload.room_id, payload.starts_at, payload.duration_minutes,
         ))
 
     @app.delete("/clinic/locals/{url_name}/appointments/{appointment_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[owner])

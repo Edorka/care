@@ -205,6 +205,15 @@ class AppointmentCreate(BaseModel):
     duration_minutes: int | None = None
 
 
+class AppointmentUpdate(BaseModel):
+    patient_id: UUID
+    procedure_type_id: UUID
+    worker_id: UUID
+    room_id: UUID
+    starts_at: datetime
+    duration_minutes: int | None = None
+
+
 class AppointmentOut(BaseModel):
     id: UUID
     local_id: UUID

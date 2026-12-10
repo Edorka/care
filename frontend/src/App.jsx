@@ -165,6 +165,18 @@ export function authenticated_put(path, locale, body) {
   });
 }
 
+export function authenticated_patch(path, locale, body) {
+  return fetch(api_url(path), {
+    method: "PATCH",
+    headers: {
+      "Authorization": `Bearer ${access_token ?? ""}`,
+      "Accept-Language": locale,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+}
+
 export async function restore_session(locale) {
   const refresh_token = stored_refresh_token();
   if (!refresh_token) return null;

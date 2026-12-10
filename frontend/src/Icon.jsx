@@ -5,12 +5,24 @@ const PATHS = {
   rooms: "M3 4h18v16H3V4Zm2 2v12h6V6H5Zm8 0v5h6V6h-6Zm0 7v5h6v-5h-6Z",
   calendar: "M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm12 8v10H5V10h14Z",
   pencil: "M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25ZM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.75 3.75L20.7 7Z",
+  forbid: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 0 1 6.3 3.1L5.1 18.3A8 8 0 0 1 12 4Zm0 16a8 8 0 0 1-6.3-3.1l13.2-9.2A8 8 0 0 1 12 20Z",
+  "box-cross": "M3 3h18v18H3V3Zm2 2v14h14V5H5Zm3.9 2.5L12 10.6l3.1-3.1 1.4 1.4L13.4 12l3.1 3.1-1.4 1.4L12 13.4l-3.1 3.1-1.4-1.4L10.6 12l-3.1-3.1 1.4-1.4Z",
   github: "M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.1 4.6 18.1 5 18.1 5c.6 1.7.2 2.9.1 3.2.8.9 1.2 2 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z",
 };
 
-export default function Icon({ name, className = "icon" }) {
+export default function Icon({ name, className = "icon", label }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="currentColor" aria-hidden="true" focusable="false">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      width="1.1em"
+      height="1.1em"
+      fill="currentColor"
+      aria-hidden={label ? undefined : "true"}
+      aria-label={label}
+      role={label ? "img" : undefined}
+      focusable="false"
+    >
       <path d={PATHS[name]} />
     </svg>
   );
