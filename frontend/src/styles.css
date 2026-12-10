@@ -598,3 +598,78 @@ main.wide {
   color: var(--color-primary);
   font-weight: 600;
 }
+
+.create-appointment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.appointments-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.appointments-table th,
+.appointments-table td {
+  padding: 0.6rem 0.5rem;
+  border: 1px solid #e4e6e8;
+  text-align: left;
+}
+
+.appointments-table th {
+  background: color-mix(in srgb, var(--color-primary) 10%, #fff);
+}
+
+.appointments-table .row-actions {
+  white-space: nowrap;
+}
+
+.row-action {
+  padding: 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 2rem 1rem;
+  background: rgb(0 0 0 / 45%);
+  z-index: 10;
+}
+
+.modal {
+  width: 100%;
+  max-width: 40rem;
+  background: #fff;
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 25%);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-header h3 {
+  margin: 0 0 1rem;
+  color: var(--color-primary);
+}
+
+.modal-close {
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  cursor: pointer;
+}

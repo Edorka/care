@@ -177,6 +177,16 @@ export function authenticated_patch(path, locale, body) {
   });
 }
 
+export function authenticated_delete(path, locale) {
+  return fetch(api_url(path), {
+    method: "DELETE",
+    headers: {
+      "Authorization": `Bearer ${access_token ?? ""}`,
+      "Accept-Language": locale,
+    },
+  });
+}
+
 export async function restore_session(locale) {
   const refresh_token = stored_refresh_token();
   if (!refresh_token) return null;

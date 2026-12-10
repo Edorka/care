@@ -220,8 +220,8 @@ export default function AppointmentForm({ locale, url_name, sources = {}, initia
                   disabled={disabled}
                   onChange={change_field}
                 />
-                <span className="room-option-name" title={room.name}>{room.name}</span>
                 <span className="room-option-code">{room.code}</span>
+                <span className="room-option-name" title={room.name}>{room.name}</span>
                 {icon && <Icon name={icon} className="icon room-status-icon" label={t(locale, icon_label)} />}
               </label>
             );
