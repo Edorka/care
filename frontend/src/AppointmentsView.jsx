@@ -121,12 +121,12 @@ export default function AppointmentsView() {
                 <td>{label_for(sources["procedure-types"] ?? [], appointment.procedure_type_id)}</td>
                 <td>{label_for(sources.rooms ?? [], appointment.room_id)}</td>
                 <td className="row-actions">
-                  <button type="button" className="row-action" onClick={() => setModal({ mode: "edit", appointment })} aria-label={t(locale, "action.edit_appointment")} title={t(locale, "action.edit_appointment")}>
+                  <a href="#" className="row-action" onClick={(event) => { event.preventDefault(); setModal({ mode: "edit", appointment }); }} aria-label={t(locale, "action.edit_appointment")} title={t(locale, "action.edit_appointment")}>
                     <Icon name="pencil" />
-                  </button>
-                  <button type="button" className="row-action" onClick={() => remove(appointment)} aria-label={t(locale, "action.delete_appointment")} title={t(locale, "action.delete_appointment")}>
+                  </a>
+                  <a href="#" className="row-action" onClick={(event) => { event.preventDefault(); remove(appointment); }} aria-label={t(locale, "action.delete_appointment")} title={t(locale, "action.delete_appointment")}>
                     <Icon name="trash" />
-                  </button>
+                  </a>
                 </td>
               </tr>
             ))}
