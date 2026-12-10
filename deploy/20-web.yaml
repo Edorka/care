@@ -25,7 +25,7 @@ spec:
         - { name: ghcr-pull }
       containers:
         - name: web
-          image: ghcr.io/edorka/care-web:v0.16
+          image: ghcr.io/edorka/care-web:v0.17
           imagePullPolicy: IfNotPresent
           ports: [ { containerPort: 8080 } ]
           resources:
