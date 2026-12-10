@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Callable
 from uuid import UUID
 
@@ -6,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from care.application.ports import AuditEvent
+from care.domain.appointment import AppointmentNotFound
 from care.domain.clinic_catalog import (
     BarcodeExists,
     ClinicalRecordNumberExists,
@@ -23,12 +25,15 @@ from care.domain.clinic_catalog import (
     WorkerNotFound,
 )
 from care.infrastructure.persistence.models import (
+    AppointmentModel,
     AuditEventModel,
     PatientModel,
     ProcedureTypeModel,
     ResourceModel,
     RoomModel,
     WorkerModel,
+    appointment_to_domain,
+    appointment_to_model,
     audit_event_to_model,
     codes_to_string,
     patient_to_domain,
@@ -173,6 +178,41 @@ class SqlProcedureTypeRepository(SqlLocalScopedRepository):
         model.required_specialties = codes_to_string(procedure.required_specialties)
         model.required_resource_categories = codes_to_string(procedure.required_resource_categories)
         model.required_equipment = codes_to_string(procedure.required_equipment)
+
+
+class SqlAppointmentRepository:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def add(self, appointment) -> None:
+        self.session.add(appointment_to_model(appointment))
+        self.session.commit()
+
+    def get(self, local_id: UUID, appointment_id: UUID):
+        model = self.session.get(AppointmentModel, str(appointment_id))
+        if model is None or model.local_id != str(local_id):
+            raise AppointmentNotFound(str(appointment_id))
+        return appointment_to_domain(model)
+
+    def list_for_local(self, local_id: UUID) -> list:
+        query = select(AppointmentModel).where(AppointmentModel.local_id == str(local_id)).order_by(AppointmentModel.starts_at)
+        return [appointment_to_domain(model) for model in self.session.scalars(query).all()]
+
+    def list_for_date(self, local_id: UUID, day: date) -> list:
+        prefix = day.isoformat()
+        query = (
+            select(AppointmentModel)
+            .where(AppointmentModel.local_id == str(local_id), AppointmentModel.starts_at.like(f"{prefix}%"))
+            .order_by(AppointmentModel.starts_at)
+        )
+        return [appointment_to_domain(model) for model in self.session.scalars(query).all()]
+
+    def delete(self, local_id: UUID, appointment_id: UUID) -> None:
+        model = self.session.get(AppointmentModel, str(appointment_id))
+        if model is None or model.local_id != str(local_id):
+            raise AppointmentNotFound(str(appointment_id))
+        self.session.delete(model)
+        self.session.commit()
 
 
 class SqlAuditEventRepository:

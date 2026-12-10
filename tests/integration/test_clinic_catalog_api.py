@@ -111,10 +111,12 @@ def test_worker_accepts_optional_user_id(client):
     assert worker.json()["user_id"] == user_id
 
 
-def test_no_appointment_or_scan_routes_exist(client):
+def test_appointments_exist_but_scan_and_availability_are_still_absent(client):
     catalogue_urls(client)
     paths = client.get("/openapi.json").json()["paths"]
-    assert not any("appointment" in path or "scan" in path or "availability" in path for path in paths)
+    appointment_paths = [path for path in paths if "appointment" in path]
+    assert appointment_paths
+    assert not any("scan" in path or "availability" in path for path in paths)
 
 
 def test_mutations_require_owner_and_reads_accept_worker(client):

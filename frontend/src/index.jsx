@@ -1,8 +1,14 @@
 import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
 
-import Login from "./Login.jsx";
-import Register from "./Register.jsx";
+import { LocaleProvider } from "./App.jsx";
+import { AppRoutes } from "./routes.jsx";
 import "./styles.css";
 
-const View = window.location.pathname.replace(/\/+$/, "") === "/register" ? Register : Login;
-createRoot(document.getElementById("root")).render(<View />);
+createRoot(document.getElementById("root")).render(
+  <LocaleProvider>
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
+  </LocaleProvider>
+);

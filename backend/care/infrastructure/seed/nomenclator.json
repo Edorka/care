@@ -1,0 +1,1206 @@
+[
+  {
+    "code": "1.1.1.1.1",
+    "name": "Exploración estomatognática general, paciente nuevo"
+  },
+  {
+    "code": "1.1.1.1.2",
+    "name": "Revisión periódica estomatognática"
+  },
+  {
+    "code": "1.1.1.1.3",
+    "name": "Exploración específica periodontal, paciente nuevo"
+  },
+  {
+    "code": "1.1.1.1.4",
+    "name": "Revisión periódica periodontal"
+  },
+  {
+    "code": "1.1.1.1.5",
+    "name": "Exploración específica especializada"
+  },
+  {
+    "code": "1.2.1.1.1",
+    "name": "Radiografía (intraoral) de aleta de mordida: Realización y evaluación"
+  },
+  {
+    "code": "1.2.1.1.2",
+    "name": "Radiografía (intraoral) periapical: Realización y evaluación"
+  },
+  {
+    "code": "1.2.1.1.3",
+    "name": "Serie radiográfica completa: Realización y evaluación"
+  },
+  {
+    "code": "1.2.1.1.4",
+    "name": "Radiografía (intraoral) oclusal: Realización y evaluación"
+  },
+  {
+    "code": "1.2.1.2.1",
+    "name": "Ortopantomografía (radiografía panorámica): Realización y evaluación"
+  },
+  {
+    "code": "1.2.1.2.2",
+    "name": "Ortopantomografía (radiografía panorámica): Evaluación"
+  },
+  {
+    "code": "1.2.1.2.3",
+    "name": "Telerradiografía frontal: Realización y evaluación"
+  },
+  {
+    "code": "1.2.1.2.4",
+    "name": "Telerradiografía lateral: Realización y evaluación"
+  },
+  {
+    "code": "1.2.1.2.5",
+    "name": "Telerradiografía frontal: Evaluación"
+  },
+  {
+    "code": "1.2.1.2.6",
+    "name": "Telerradiografía lateral: Evaluación"
+  },
+  {
+    "code": "1.2.1.2.7",
+    "name": "Tomografías articulares témporo-mandibulares (cráneo- mandibulares): Realización y evaluación"
+  },
+  {
+    "code": "1.2.1.2.8",
+    "name": "Tomografías articulares témporo-mandibulares (cráneo- mandibulares): Evaluación"
+  },
+  {
+    "code": "1.2.1.2.9",
+    "name": "Sialografía: Realización y evaluación"
+  },
+  {
+    "code": "1.2.1.2.10",
+    "name": "Sialografía: Evaluación"
+  },
+  {
+    "code": "1.2.1.2.11",
+    "name": "Radiografía de muñeca y mano: Evaluación"
+  },
+  {
+    "code": "1.2.1.3.1",
+    "name": "Tomografía axial computadorizada maxilar: Evaluación"
+  },
+  {
+    "code": "1.2.1.3.2",
+    "name": "Tomografía axial computadorizada mandibular: Evaluación"
+  },
+  {
+    "code": "1.2.2.1.1",
+    "name": "Fotografía facial (frontal, lateral u oblicua)"
+  },
+  {
+    "code": "1.2.2.1.2",
+    "name": "Fotografía intraoral (oclusal –maxilar o mandibular–, vestibular, etc.)"
+  },
+  {
+    "code": "1.3.1.1.1",
+    "name": "Estudios bacteriológicos específicos"
+  },
+  {
+    "code": "1.3.1.1.2",
+    "name": "Estudios de marcadores genéticos específicos"
+  },
+  {
+    "code": "1.3.1.1.3",
+    "name": "Modelos de estudio y diagnóstico"
+  },
+  {
+    "code": "1.3.1.1.4",
+    "name": "Obtención de referencias y registros, y montaje en articulador semiajustable"
+  },
+  {
+    "code": "1.3.1.1.5",
+    "name": "Análisis oclusal computadorizado"
+  },
+  {
+    "code": "1.3.1.1.6",
+    "name": "Análisis oclusal y articular témporomandibular por métodos especiales (pantografía, axiografía, etc.)"
+  },
+  {
+    "code": "2.1.1.1.1",
+    "name": "Profilaxis en adultos"
+  },
+  {
+    "code": "2.1.1.1.2",
+    "name": "Profilaxis en niños:"
+  },
+  {
+    "code": "2.2.1.1.1",
+    "name": "Fluoruración tópica en adultos"
+  },
+  {
+    "code": "2.2.1.1.2",
+    "name": "Fluoruración tópica en niños"
+  },
+  {
+    "code": "2.3.1.1.1",
+    "name": "Sellado de puntos y fisuras (por diente)"
+  },
+  {
+    "code": "2.3.1.1.2",
+    "name": "Ameloplastias y odontotomías preventivas (Odontología restauradora mínimamente invasiva)"
+  },
+  {
+    "code": "2.3.1.1.3",
+    "name": "Aplicación de lacas fluoruradas sobre manchas de caries"
+  },
+  {
+    "code": "2.5.1.1.1",
+    "name": "Instrucciones de higiene oral (H.O.)"
+  },
+  {
+    "code": "2.5.1.1.2",
+    "name": "Asesoramiento dietético para el control de enfermedades dentales"
+  },
+  {
+    "code": "2.5.1.1.3",
+    "name": "Asesoramiento antitabáquico para la salud oral"
+  },
+  {
+    "code": "2.6.1.1.1",
+    "name": "Mantenedor de espacio fijo"
+  },
+  {
+    "code": "2.6.1.1.2",
+    "name": "Mantenedor de espacio removible"
+  },
+  {
+    "code": "2.6.1.1.3",
+    "name": "Recementado de mantenedor de espacio fijo"
+  },
+  {
+    "code": "3.1.1.1.2",
+    "name": "Extracción simple (elevación y/o extirpación con fórceps) de un diente secundario erupcionado, o de su raíz expuesta"
+  },
+  {
+    "code": "3.1.2.1.1",
+    "name": "Extracción quirúrgica diente secundario"
+  },
+  {
+    "code": "3.1.2.1.2",
+    "name": "Extracción quirúrgica de raíces dentarias residuales"
+  },
+  {
+    "code": "3.1.2.1.3",
+    "name": "Extracción de diente retenido submucoso"
+  },
+  {
+    "code": "3.1.2.1.4",
+    "name": "Extracción de diente retenido – semiincluido"
+  },
+  {
+    "code": "3.1.2.1.5",
+    "name": "Extracción de diente incluido"
+  },
+  {
+    "code": "3.1.2.1.6",
+    "name": "Extracción de diente incluido, con complicaciones quirúrgicas"
+  },
+  {
+    "code": "3.2.1.1.1",
+    "name": "Cierre de fístula oroantral"
+  },
+  {
+    "code": "3.2.1.1.2",
+    "name": "Cierre primario de una perforación de seno"
+  },
+  {
+    "code": "3.2.1.1.3",
+    "name": "Reimplantación dentaria y\\o estabilización de un diente avulsionado o luxado accidentalmente"
+  },
+  {
+    "code": "3.2.1.1.4",
+    "name": "Transplante dentario"
+  },
+  {
+    "code": "3.2.1.1.5",
+    "name": "Acceso / exposición quirúrgico a un diente no erupcionado (fenestración)"
+  },
+  {
+    "code": "3.2.1.1.6",
+    "name": "Luxación terapéutica de un diente erupcionado o en malposición con la finalidad de ayudar a su correcta erupción"
+  },
+  {
+    "code": "3.2.1.1.7",
+    "name": "Reposicionamiento quirúrgico de dientes"
+  },
+  {
+    "code": "3.2.1.1.8",
+    "name": "Fibrotomía transeptal / supracrestal"
+  },
+  {
+    "code": "3.3.1.1.1",
+    "name": "Alveoloplastia"
+  },
+  {
+    "code": "3.3.1.1.2",
+    "name": "Vestibuloplastia"
+  },
+  {
+    "code": "3.3.1.1.3",
+    "name": "Vestibuloplastia - extensión de la superficie alveolar"
+  },
+  {
+    "code": "3.4.1.1.1",
+    "name": "Escisión de lesión hasta 1,25 cm."
+  },
+  {
+    "code": "3.4.1.1.2",
+    "name": "Escisión de lesión mayor de 1,25 cm."
+  },
+  {
+    "code": "3.4.1.1.3",
+    "name": "Escisión de lesión complicada"
+  },
+  {
+    "code": "3.4.1.1.4",
+    "name": "Destrucción de lesiones por método físico o químico"
+  },
+  {
+    "code": "3.5.1.1.1",
+    "name": "Eliminación de exóstosis lateral (maxilar o mandibular)"
+  },
+  {
+    "code": "3.5.1.1.2",
+    "name": "Eliminación de torus palatino"
+  },
+  {
+    "code": "3.5.1.1.3",
+    "name": "Eliminación de torus mandibular"
+  },
+  {
+    "code": "3.5.1.1.4",
+    "name": "Reducción quirúrgica de tuberosidad ósea"
+  },
+  {
+    "code": "3.5.1.1.5",
+    "name": "Eliminación de quiste (odontogénico o no) o tumor de diámetro de lesión hasta 1,25 cm."
+  },
+  {
+    "code": "3.5.1.1.6",
+    "name": "Eliminación de quiste (odontogénico o no) o tumor de diámetro de lesión mayor de 1,25 cm."
+  },
+  {
+    "code": "3.6.1.1.1",
+    "name": "Incisión y drenaje de absceso en tejido blando intraoral"
+  },
+  {
+    "code": "3.6.1.1.2",
+    "name": "Incisión y drenaje de absceso en tejido blando extraoral"
+  },
+  {
+    "code": "3.6.1.1.3",
+    "name": "Extracción de cuerpo extraño de mucosa, piel, o tejido subcutáneo alveolar"
+  },
+  {
+    "code": "3.6.1.1.4",
+    "name": "Secuestrectomía"
+  },
+  {
+    "code": "3.6.1.1.5",
+    "name": "Antrostomía maxilar para eliminación de resto dentario o cuerpo extraño"
+  },
+  {
+    "code": "3.6.2.1.1",
+    "name": "Sutura de heridas recientes hasta 5 cm."
+  },
+  {
+    "code": "3.6.2.1.2",
+    "name": "Sutura complicada hasta 5 cm."
+  },
+  {
+    "code": "3.6.2.1.3",
+    "name": "Sutura complicada mayor de 5 cm."
+  },
+  {
+    "code": "3.7.1.1.1",
+    "name": "Reducción cerrada de la luxación"
+  },
+  {
+    "code": "3.7.1.1.2",
+    "name": "Infiltración muscular o articular"
+  },
+  {
+    "code": "3.7.1.1.3",
+    "name": "Artrocentesis"
+  },
+  {
+    "code": "3.7.1.1.4",
+    "name": "Lisis y lavado articular no artroscópico"
+  },
+  {
+    "code": "3.7.1.1.5",
+    "name": "Artroscopia diagnóstica, con o sin biopsia"
+  },
+  {
+    "code": "3.8.1.1.1",
+    "name": "Frenectomía (frenillectomía) labial / lingual"
+  },
+  {
+    "code": "3.8.1.1.2",
+    "name": "Escisión de tejido hiperplásico - por arcada"
+  },
+  {
+    "code": "3.8.1.1.3",
+    "name": "Extirpación de encía pericoronal"
+  },
+  {
+    "code": "3.8.1.1.4",
+    "name": "Reducción quirúrgica de tuberosidad fibromatosa"
+  },
+  {
+    "code": "3.8.1.1.5",
+    "name": "Sialolitotomía"
+  },
+  {
+    "code": "4.1.1.1.1",
+    "name": "Tartrectomía para descontaminación periodontal de todas las piezas dentarias para permitir una evaluación diagnóstica..."
+  },
+  {
+    "code": "4.1.1.1.2",
+    "name": "Raspado y alisado radicular (RAR), por sextante"
+  },
+  {
+    "code": "4.1.1.1.3",
+    "name": "Aplicación focal de agentes quimioterápicos destinados a su liberación controlada en el tejido crevicular, por diente"
+  },
+  {
+    "code": "4.1.1.1.4",
+    "name": "Ferulización provisional intracoronal"
+  },
+  {
+    "code": "4.1.1.1.5",
+    "name": "Ferulización provisional extracoronal"
+  },
+  {
+    "code": "4.2.1.1.1",
+    "name": "Gingivectomía o gingivoplastia, por sextante"
+  },
+  {
+    "code": "4.2.1.1.2",
+    "name": "Intervención a colgajo gingival, incluyendo raspado y alisado radicular, por sextante"
+  },
+  {
+    "code": "4.2.1.1.3",
+    "name": "Colgajo de reposición apical"
+  },
+  {
+    "code": "4.2.1.1.4",
+    "name": "Alargamiento de la corona clínica – tejidos duros"
+  },
+  {
+    "code": "4.2.1.1.5",
+    "name": "Cirugía ósea, por sextante"
+  },
+  {
+    "code": "4.2.1.1.6",
+    "name": "Intervención de revisión quirúrgica, por diente"
+  },
+  {
+    "code": "4.2.1.1.7",
+    "name": "Cuña distal (cuando no es realizada conjuntamente con otros procedimientos quirúrgicos en la misma área anatómica)"
+  },
+  {
+    "code": "4.2.2.1.1",
+    "name": "Injerto libre de tejidos blandos (incluye la cirugía del lugar donante)"
+  },
+  {
+    "code": "4.2.2.1.2",
+    "name": "Injerto pediculado de tejidos blandos"
+  },
+  {
+    "code": "4.2.2.1.3",
+    "name": "Injerto de tejido conectivo subepitelial"
+  },
+  {
+    "code": "4.2.2.1.4",
+    "name": "Combinación de injerto de tejido conectivo y de doble injerto pediculado"
+  },
+  {
+    "code": "4.2.2.1.5",
+    "name": "Injerto de reposición ósea, por sextante (cirugía aparte)"
+  },
+  {
+    "code": "4.2.3.1.1",
+    "name": "Regeneración tisular guiada – membrana reabsorbible, por lugar"
+  },
+  {
+    "code": "4.2.3.1.2",
+    "name": "Regeneración tisular guiada – membrana no reabsorbible, por lugar (incluye la intervención para la retirada de la..."
+  },
+  {
+    "code": "4.2.3.1.3",
+    "name": "Colocación de materiales biológicos para ayudar a la regeneración de tejidos blandos y óseos (cirugía aparte)"
+  },
+  {
+    "code": "4.2.3.1.4",
+    "name": "Aloinjerto de tejidos blandos"
+  },
+  {
+    "code": "4.3.1.1.1",
+    "name": "Mantenimiento periodontal"
+  },
+  {
+    "code": "5.1.1.1.1",
+    "name": "Recubrimiento pulpar directo (excluyendo la restauración final)"
+  },
+  {
+    "code": "5.1.1.1.2",
+    "name": "Recubrimiento indirecto (excluyendo la restauración final)"
+  },
+  {
+    "code": "5.1.2.1.1",
+    "name": "Pulpotomía (pulpectomía cameral), excluída la restauración final"
+  },
+  {
+    "code": "5.1.2.1.2",
+    "name": "Apertura/drenaje pulpar, dientes temporales y permanentes"
+  },
+  {
+    "code": "5.1.3.1.1",
+    "name": "Pulpectomía y terapia pulpar en dientes primarios anteriores (con relleno reabsorbible), excluída la restauración final"
+  },
+  {
+    "code": "5.1.3.1.2",
+    "name": "Terapia pulpar en dientes primarios posteriores (con material de relleno reabsorbible), excluída la restauración final"
+  },
+  {
+    "code": "5.1.4.1.1",
+    "name": "Conductoterapia de dientes anteriores superiores"
+  },
+  {
+    "code": "5.1.4.1.2",
+    "name": "Conductoterapia de dientes anteriores inferiores"
+  },
+  {
+    "code": "5.1.4.1.3",
+    "name": "Conductoterapia de premolares"
+  },
+  {
+    "code": "5.1.4.1.4",
+    "name": "Conductoterapia de molares"
+  },
+  {
+    "code": "5.1.4.1.5",
+    "name": "Tratamiento de obstrucción del conducto radicular, mediante acceso no quirúrgico"
+  },
+  {
+    "code": "5.1.4.1.6",
+    "name": "Tratamiento endodóncico incompleto por diente inoperable o fracturado"
+  },
+  {
+    "code": "5.1.4.1.7",
+    "name": "Reparación interna de las perforaciones de los conductos radiculares"
+  },
+  {
+    "code": "5.1.5.1.1",
+    "name": "Retratamiento conductoterápico de un diente anterior"
+  },
+  {
+    "code": "5.1.5.1.2",
+    "name": "Retratamiento conductoterápico de premolares"
+  },
+  {
+    "code": "5.1.5.1.3",
+    "name": "Retratamiento conductoterápico de molares"
+  },
+  {
+    "code": "5.1.6.1.1",
+    "name": "Apicoformación/recalcificación: visita inicial (cierre apical/reparación de perforaciones, calcificaciones,..."
+  },
+  {
+    "code": "5.1.6.1.2",
+    "name": "Visitas sucesivas de apicoformación / recalcificación"
+  },
+  {
+    "code": "5.1.7.1.1",
+    "name": "Apicectomía / cirugía perirradicular o periapical de diente anterior"
+  },
+  {
+    "code": "5.1.7.1.2",
+    "name": "Apicectomía / cirugía perirradicular o periapical de premolar (primera raíz)"
+  },
+  {
+    "code": "5.1.7.1.3",
+    "name": "Apicectomía / cirugía perirradicular o periapical de molar (primera raíz)"
+  },
+  {
+    "code": "5.1.7.1.4",
+    "name": "Obturación a retro, por cada raíz"
+  },
+  {
+    "code": "5.1.7.1.5",
+    "name": "Amputación radicular, por raíz"
+  },
+  {
+    "code": "5.1.7.1.6",
+    "name": "Reimplantación dentaria (incluyendo la necesaria ferulización para estabilización)"
+  },
+  {
+    "code": "5.1.8.1.2",
+    "name": "Hemisección (incluye la extirpación radicular), no incluyendo la instrumentación del conducto radicular."
+  },
+  {
+    "code": "5.2.1.1.1",
+    "name": "Aplicación de medicamentos desensibilizantes"
+  },
+  {
+    "code": "5.2.1.1.2",
+    "name": "Uso de resina desensibilizante para cuellos y\\o superficie radicular, por diente"
+  },
+  {
+    "code": "5.2.2.1.1",
+    "name": "Odontoplastia de 1 o 2 dientes"
+  },
+  {
+    "code": "5.2.2.1.2",
+    "name": "Remodelado incisal"
+  },
+  {
+    "code": "5.2.3.1.1",
+    "name": "Microabrasión de esmalte"
+  },
+  {
+    "code": "5.2.3.2.1",
+    "name": "Blanqueamiento externo, por arcada"
+  },
+  {
+    "code": "5.2.3.2.2",
+    "name": "Blanqueamiento interno, por diente"
+  },
+  {
+    "code": "5.2.4.1.1",
+    "name": "Obturación simple de amalgama, en diente primario (temporal)"
+  },
+  {
+    "code": "5.2.4.1.2",
+    "name": "Obturación compuesta de amalgama, en diente primario (temporal)"
+  },
+  {
+    "code": "5.2.4.1.3",
+    "name": "Obturación compleja de amalgama, en diente primario (temporal)"
+  },
+  {
+    "code": "5.2.4.1.4",
+    "name": "Gran reconstrucción de amalgama, en diente primario (temporal)"
+  },
+  {
+    "code": "5.2.4.1.5",
+    "name": "Obturación simple de amalgama en diente secundario (permanente)"
+  },
+  {
+    "code": "5.2.4.1.6",
+    "name": "Obturación compuesta de amalgama en diente secundario (permanente)"
+  },
+  {
+    "code": "5.2.4.1.7",
+    "name": "Obturación compleja de amalgama en diente secundario (permanente)"
+  },
+  {
+    "code": "5.2.4.1.8",
+    "name": "Gran reconstrucción de amalgama en diente secundario (permanente)"
+  },
+  {
+    "code": "5.2.4.2.1",
+    "name": "Obturación simple de amalgama adherida, en diente primario (temporal)"
+  },
+  {
+    "code": "5.2.4.2.2",
+    "name": "Obturación compuesta de amalgama adherida, en diente primario (temporal)"
+  },
+  {
+    "code": "5.2.4.2.3",
+    "name": "Obturación compleja de amalgama adherida, en diente primario (temporal)"
+  },
+  {
+    "code": "5.2.4.2.4",
+    "name": "Gran reconstrucción de amalgama adherida, en diente primario (temporal)"
+  },
+  {
+    "code": "5.2.4.2.5",
+    "name": "Obturación simple de amalgama adheridaen diente secundario (permanente)"
+  },
+  {
+    "code": "5.2.4.2.6",
+    "name": "Obturación compuesta de amalgama adherida en diente secundario (permanente)"
+  },
+  {
+    "code": "5.2.4.2.7",
+    "name": "Obturación compleja de amalgama adherida en diente secundario (permanente)"
+  },
+  {
+    "code": "5.2.4.2.8",
+    "name": "Gran reconstrucción de amalgama adherida en diente secundario (permanente)"
+  },
+  {
+    "code": "5.2.4.3.1",
+    "name": "Obturación estética simple de [material], en diente [anterior / posterior] primario (temporal)"
+  },
+  {
+    "code": "5.2.4.3.2",
+    "name": "Obturación estética compuesta de [material], en diente [anterior / posterior] primario (temporal)"
+  },
+  {
+    "code": "5.2.4.3.3",
+    "name": "Obturación estética compleja de [material], en diente [anterior / posterior] primario (temporal)"
+  },
+  {
+    "code": "5.2.4.3.4",
+    "name": "Gran reconstrucción (o reconstrucción de ángulo incisal) estética de [material], en diente [anterior / posterior]..."
+  },
+  {
+    "code": "5.2.4.3.5",
+    "name": "Obturación estética simple de [material], en diente [anterior / posterior] secundario (permanente)"
+  },
+  {
+    "code": "5.2.4.3.6",
+    "name": "Obturación estética compuesta de [material], en diente [anterior / posterior] secundario (permanente)"
+  },
+  {
+    "code": "5.2.4.3.7",
+    "name": "Obturación estética compleja de [material], en diente [anterior / posterior] secundario (permanente)"
+  },
+  {
+    "code": "5.2.4.3.8",
+    "name": "Gran reconstrucción (o reconstrucción de ángulo incisal) estética de [material], en diente [anterior / posterior]..."
+  },
+  {
+    "code": "5.2.4.3.9",
+    "name": "Carilla de composite en diente secundario, método directo."
+  },
+  {
+    "code": "5.2.4.3.10",
+    "name": "Corona de composite, de diente anterior"
+  },
+  {
+    "code": "5.2.4.4.1",
+    "name": "Orificación simple"
+  },
+  {
+    "code": "5.2.4.4.2",
+    "name": "Orificación compuesta"
+  },
+  {
+    "code": "5.2.4.4.3",
+    "name": "Orificación compleja"
+  },
+  {
+    "code": "5.2.4.5.1",
+    "name": "Colocación de pins (por unidad)"
+  },
+  {
+    "code": "5.2.4.5.2",
+    "name": "Colocación de poste, perno o tornillo prefabricado (por unidad)."
+  },
+  {
+    "code": "5.2.5.1.1",
+    "name": "Inlay metálico simple"
+  },
+  {
+    "code": "5.2.5.1.2",
+    "name": "Inlay metálico compuesto"
+  },
+  {
+    "code": "5.2.5.1.3",
+    "name": "Inlay metálico complejo"
+  },
+  {
+    "code": "5.2.5.1.4",
+    "name": "Onlay metálico compuesto"
+  },
+  {
+    "code": "5.2.5.1.5",
+    "name": "Onlay metálico complejo"
+  },
+  {
+    "code": "5.2.5.1.6",
+    "name": "Gran reconstrucción metálica onlay (u overlay)"
+  },
+  {
+    "code": "5.2.5.2.1",
+    "name": "Inlay cerámico simple"
+  },
+  {
+    "code": "5.2.5.2.2",
+    "name": "Inlay cerámico compuesto"
+  },
+  {
+    "code": "5.2.5.2.3",
+    "name": "Inlay cerámico complejo"
+  },
+  {
+    "code": "5.2.5.2.4",
+    "name": "Onlay cerámico compuesto"
+  },
+  {
+    "code": "5.2.5.2.5",
+    "name": "Onlay cerámico complejo"
+  },
+  {
+    "code": "5.2.5.2.6",
+    "name": "Gran reconstrucción cerámica onlay (u overlay)"
+  },
+  {
+    "code": "5.2.5.3.1",
+    "name": "Inlay de composite simple"
+  },
+  {
+    "code": "5.2.5.3.2",
+    "name": "Inlay de composite compuesto"
+  },
+  {
+    "code": "5.2.5.3.3",
+    "name": "Inlay de composite complejo"
+  },
+  {
+    "code": "5.2.5.3.4",
+    "name": "Onlay de composite compuesto"
+  },
+  {
+    "code": "5.2.5.3.5",
+    "name": "Onlay de composite complejo"
+  },
+  {
+    "code": "5.2.5.3.6",
+    "name": "Gran reconstrucción de composite onlay (u overlay)"
+  },
+  {
+    "code": "5.2.5.4.1",
+    "name": "Carilla de porcelana"
+  },
+  {
+    "code": "5.2.5.4.2",
+    "name": "Carilla de resina [indirecta o de laboratorio]"
+  },
+  {
+    "code": "5.2.5.5.1",
+    "name": "Recementado de incrustación"
+  },
+  {
+    "code": "5.3.1.1.1",
+    "name": "Corona de recubrimiento total, de resina"
+  },
+  {
+    "code": "5.3.1.1.2",
+    "name": "Corona de recubrimiento total, de metal-resina, de aleación [muy noble/noble/básica]"
+  },
+  {
+    "code": "5.3.1.1.3",
+    "name": "Corona de recubrimiento total, de cerámica/porcelana (jacket de cerámica/ porcelana)"
+  },
+  {
+    "code": "5.3.1.1.4",
+    "name": "Corona de recubrimiento total, de metal-cerámica (porcelana), de aleación [muy noble/noble/básica]"
+  },
+  {
+    "code": "5.3.1.1.5",
+    "name": "Corona de recubrimiento total, metal colado, de aleación [muy noble/noble/básica]"
+  },
+  {
+    "code": "5.3.1.1.6",
+    "name": "Corona metálica prefabricada, en diente primario"
+  },
+  {
+    "code": "5.3.3.1.1",
+    "name": "Corona provisional directa (prefabricada) [de acero / estética] adaptada a diente secundario"
+  },
+  {
+    "code": "5.3.3.1.2",
+    "name": "Corona provisional indirecta adaptada a diente secundario"
+  },
+  {
+    "code": "5.3.4.1.1",
+    "name": "Reconstrucción directa de muñón"
+  },
+  {
+    "code": "5.3.4.1.2",
+    "name": "Poste / espiga prefabricado y reconstrucción dierecta de muñón"
+  },
+  {
+    "code": "5.3.4.1.3",
+    "name": "Muñón-espiga colado"
+  },
+  {
+    "code": "5.3.4.1.4",
+    "name": "Muñón-espiga colado y ceramicado"
+  },
+  {
+    "code": "5.3.5.1.1",
+    "name": "Recementado de refuerzos espigas coladas"
+  },
+  {
+    "code": "5.3.5.1.2",
+    "name": "Recementado de restauraciones indirectas"
+  },
+  {
+    "code": "6.1.1.1.1",
+    "name": "Tratamiento ortodóncico parcial de la dentición primaria"
+  },
+  {
+    "code": "6.1.1.1.2",
+    "name": "Tratamiento ortodóncico parcial de la dentadura de transición"
+  },
+  {
+    "code": "6.1.1.1.3",
+    "name": "Tratamiento ortodóncico parcial de la dentadura adolescente"
+  },
+  {
+    "code": "6.1.1.1.4",
+    "name": "Tratamiento ortodóncico parcial de la dentición adulta"
+  },
+  {
+    "code": "6.2.1.1.1",
+    "name": "Tratamiento ortodóncico interceptivo de la dentición temporal"
+  },
+  {
+    "code": "6.2.1.1.2",
+    "name": "Tratamiento ortodóncico interceptivo de la dentadura de transición"
+  },
+  {
+    "code": "6.3.1.1.1",
+    "name": "Tratamiento ortodóncico completo de la dentadura de transición"
+  },
+  {
+    "code": "6.3.1.1.2",
+    "name": "Tratamiento ortodóncico completo de la dentadura adolescente"
+  },
+  {
+    "code": "6.3.1.1.3",
+    "name": "Tratamiento ortodóncico completo de la dentición adulta"
+  },
+  {
+    "code": "6.4.1.1.1",
+    "name": "Tratamiento con aparatología removible"
+  },
+  {
+    "code": "6.4.1.1.2",
+    "name": "Tratamiento con aparatología fija"
+  },
+  {
+    "code": "6.5.1.1.1",
+    "name": "Consulta periódica durante el tratamiento ortodóncico (como parte del contrato)"
+  },
+  {
+    "code": "6.5.1.1.2",
+    "name": "Retención ortodóncica (retirada de aparatología, construcción y colocación de retenedores)"
+  },
+  {
+    "code": "6.5.1.1.3",
+    "name": "Reparación de elementos ortodóncicos"
+  },
+  {
+    "code": "6.5.1.1.4",
+    "name": "Sustitución de retenedor por pérdida o rotura"
+  },
+  {
+    "code": "7.1.1.1.1",
+    "name": "Férula / desprogramador oclusal"
+  },
+  {
+    "code": "7.1.1.1.2",
+    "name": "Ajuste (equilibrado) oclusal parcial"
+  },
+  {
+    "code": "7.1.1.1.3",
+    "name": "Ajuste oclusal completo"
+  },
+  {
+    "code": "8.1.1.1.1",
+    "name": "Póntico de metal colado [muy noble / noble / básico]"
+  },
+  {
+    "code": "8.1.1.1.2",
+    "name": "Póntico de porcelana fundida sobre metal [muy noble / noble / básico]"
+  },
+  {
+    "code": "8.1.1.1.3",
+    "name": "Póntico de metal- resina con metal [muy noble / noble / básico]"
+  },
+  {
+    "code": "8.1.1.1.4",
+    "name": "Póntico de porcelana/cerámica"
+  },
+  {
+    "code": "8.1.1.1.5",
+    "name": "Póntico provisional"
+  },
+  {
+    "code": "8.1.2.1.1",
+    "name": "Retenedor metálico colado para prótesis fija adherida con resina"
+  },
+  {
+    "code": "8.1.2.1.2",
+    "name": "Retenedor de porcelana/cerámica para prótesis fija adherida con resina"
+  },
+  {
+    "code": "8.1.2.2.1",
+    "name": "Retenedor-incrustación compuesta de porcelana/ cerámica"
+  },
+  {
+    "code": "8.1.2.2.2",
+    "name": "Retenedor-incrustación compleja de porcelana/cerámica"
+  },
+  {
+    "code": "8.1.2.2.3",
+    "name": "Retenedor-incrustación compuesta de metal colado [muy noble / noble / básico]"
+  },
+  {
+    "code": "8.1.2.2.4",
+    "name": "Retenedor-incrustación compleja de metal colado [muy noble / noble / básico]"
+  },
+  {
+    "code": "8.1.2.3.1",
+    "name": "Retenedor-corona de recubrimiento total, de metal colado [muy noble / noble / básico]"
+  },
+  {
+    "code": "8.1.2.3.2",
+    "name": "Retenedor-corona de recubrimiento total, de metal-resina con metal [muy noble / noble / básico]"
+  },
+  {
+    "code": "8.1.2.3.3",
+    "name": "Retenedor-corona de recubrimiento total, de porcelana/cerámica"
+  },
+  {
+    "code": "8.1.2.3.4",
+    "name": "Retenedor-corona de recubrimiento total, de porcelana fundida a metal [muy noble / nonle / básico]"
+  },
+  {
+    "code": "8.1.2.3.5",
+    "name": "Retenedor-corona de recubrimiento parcial, de metal colado [muy noble / noble / básico]"
+  },
+  {
+    "code": "8.1.2.3.6",
+    "name": "Retenedor-corona de recubrimiento parcial, de metal-resina con metal [muy noble / noble / básico]"
+  },
+  {
+    "code": "8.1.2.3.7",
+    "name": "Retenedor-corona de recubrimiento parcial, de porcelana/cerámica"
+  },
+  {
+    "code": "8.1.2.3.8",
+    "name": "Retenedor-corona de recubrimiento parcial, de porcelana fundida a metal [muy noble / nonle / básico]"
+  },
+  {
+    "code": "8.1.2.3.9",
+    "name": "Retenedor-corona provisional"
+  },
+  {
+    "code": "8.1.3.1.1",
+    "name": "Colocación de ataches radiculares directos (prefabricados)"
+  },
+  {
+    "code": "8.1.3.1.2",
+    "name": "Cofias radiculares"
+  },
+  {
+    "code": "8.1.3.1.3",
+    "name": "Atache radicular indirecto"
+  },
+  {
+    "code": "8.1.3.1.4",
+    "name": "Conector de barra"
+  },
+  {
+    "code": "8.1.3.1.5",
+    "name": "Corona Telescópica"
+  },
+  {
+    "code": "8.1.4.1.1",
+    "name": "Atache de semiprecisión o de precisión"
+  },
+  {
+    "code": "8.1.5.1.1",
+    "name": "Descementado / arrancamiento de prótesis fija parcial."
+  },
+  {
+    "code": "8.1.5.1.2",
+    "name": "Recementado de prótesis fija parcial"
+  },
+  {
+    "code": "8.1.5.1.3",
+    "name": "Rompefuerzas o “interlock”"
+  },
+  {
+    "code": "8.1.5.1.4",
+    "name": "Reparación de prótesis fija parcial"
+  },
+  {
+    "code": "8.2.1.1.1",
+    "name": "Prótesis completa [maxilar o superior / mandibular o inferior]"
+  },
+  {
+    "code": "8.2.1.1.2",
+    "name": "Prótesis completa inmediata [maxilar o superior / mandibular o inferior]"
+  },
+  {
+    "code": "8.2.1.1.3",
+    "name": "Prótesis provisional completa [maxilar o superior / mandibular o inferior]"
+  },
+  {
+    "code": "8.2.2.1.1",
+    "name": "Prótesis (parcial) esquelética o profiláctica, [maxilar o superior / mandibular o inferior]"
+  },
+  {
+    "code": "8.2.2.1.2",
+    "name": "Prótesis parcial removible [maxilar o superior / mandibular o inferior]"
+  },
+  {
+    "code": "8.2.2.1.3",
+    "name": "Prótesis inmediata parcial [maxilar o superior / mandibular o inferior]"
+  },
+  {
+    "code": "8.2.2.1.4",
+    "name": "Prótesis provisional parcial maxilar o superior [maxilar o superior / mandibular o inferior]"
+  },
+  {
+    "code": "8.2.3.1.1",
+    "name": "Sobredentadura completa [maxilar o superior / mandibular o inferior]"
+  },
+  {
+    "code": "8.2.3.1.2",
+    "name": "Sobredentadura parcial."
+  },
+  {
+    "code": "8.2.3.1.3",
+    "name": "Coronas telescópicas"
+  },
+  {
+    "code": "8.2.3.1.4",
+    "name": "Cofias radiculares"
+  },
+  {
+    "code": "8.2.3.1.5",
+    "name": "Colocación de ataches radiculares directos (prefabricados)"
+  },
+  {
+    "code": "8.2.4.1.1",
+    "name": "Acondicionado de tejidos"
+  },
+  {
+    "code": "8.2.4.1.2",
+    "name": "Ajuste / adaptación tisular de prótesis antigua."
+  },
+  {
+    "code": "8.2.4.1.3",
+    "name": "Rebase"
+  },
+  {
+    "code": "8.2.4.1.4",
+    "name": "Reparaciónes o composturas"
+  },
+  {
+    "code": "8.2.4.1.5",
+    "name": "Modificación de una prótesis removible tras cirugía implantológica"
+  },
+  {
+    "code": "8.2.4.1.6",
+    "name": "Reemplazo de una parte (macho o hembra) de un atache"
+  },
+  {
+    "code": "9.1.1.1.1",
+    "name": "Colocación quirúrgica de un implante endóseo"
+  },
+  {
+    "code": "9.1.1.1.2",
+    "name": "Colocación o sustitución de pilar protético sobre implante endóseo"
+  },
+  {
+    "code": "9.1.1.1.3",
+    "name": "Colocación quirúrgica de un implante subperióstico"
+  },
+  {
+    "code": "9.1.1.1.4",
+    "name": "Colocación quirúrgica: implante transóseo"
+  },
+  {
+    "code": "9.2.1.1.1",
+    "name": "Pilar prefabricado"
+  },
+  {
+    "code": "9.2.1.1.2",
+    "name": "Pilar a medida de metal [muy noble / noble / básico]"
+  },
+  {
+    "code": "9.2.1.1.3",
+    "name": "Pilar para corona de cerámica"
+  },
+  {
+    "code": "9.2.1.2.1",
+    "name": "Corona / retenedor-corona implantosoportado [cementda / atornillada sobre pilar] de [metal / porcelana fundida sobre..."
+  },
+  {
+    "code": "9.2.1.2.2",
+    "name": "Corona / retenedor-corona implantosoportado atornillada sobre implante], de porcelana fundida sobre [titanio /..."
+  },
+  {
+    "code": "9.2.1.2.3",
+    "name": "Corona de cerámica [cementada / atornillada] sobre pilar para corona de cerámica"
+  },
+  {
+    "code": "9.2.1.2.4",
+    "name": "Prótesis híbrida completa: implante/pilar para soporte de de una prótesis fija completa de toda la arcada"
+  },
+  {
+    "code": "9.2.1.2.5",
+    "name": "Prótesis híbrida parcial: implante/pilar para soporte de una prótesis fija para un arco parcialmente desdentado"
+  },
+  {
+    "code": "9.2.2.1.1",
+    "name": "Pilar-retenedor prefabricado tipo bola"
+  },
+  {
+    "code": "9.2.2.1.2",
+    "name": "Mesoestructura a base de barra y caballitos"
+  },
+  {
+    "code": "9.2.3.1.1",
+    "name": "Mantenimiento de implantes, incluyendo la retirada de la prótesis, limpieza de la misma y de los pilares, y..."
+  },
+  {
+    "code": "9.2.3.1.2",
+    "name": "Reparación de una prótesis implantosoportada"
+  },
+  {
+    "code": "9.2.3.1.3",
+    "name": "Retirada y sustitución de tornillo / pilar roto"
+  },
+  {
+    "code": "9.2.3.1.4",
+    "name": "Retirada y sustitución / reparación de tornillo / pilar roto"
+  },
+  {
+    "code": "9.2.3.1.5",
+    "name": "Intervención para retirar un implante"
+  },
+  {
+    "code": "10.1.1.1.1",
+    "name": "Tratamiento paliativo (de urgencia) de dolor dental - procedimiento menor"
+  },
+  {
+    "code": "10.2.1.1.1",
+    "name": "Interconsulta (consulta o servicio diagnóstico proporcionado por un dentista diferente del que realiza el tratamiento)"
+  },
+  {
+    "code": "10.3.1.1.1",
+    "name": "Cuidados domiciliarios"
+  },
+  {
+    "code": "10.3.1.1.2",
+    "name": "Visita hospitalaria"
+  },
+  {
+    "code": "10.3.1.1.3",
+    "name": "Visita en la clínica dental para observación (durante citas previstas con regularidad)"
+  },
+  {
+    "code": "10.3.1.1.4",
+    "name": "Visita en la clínica dental - fuera de horas previstas con regularidad"
+  },
+  {
+    "code": "10.4.1.1.1",
+    "name": "Intervenciones adicionales inespecíficas, con informe"
+  }
+]

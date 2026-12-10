@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { Field, Link, Shell, Status, api_url, use_locale } from "./App.jsx";
 import { t } from "./messages.js";
@@ -56,6 +57,7 @@ async function submit_registration(fields, brandColor, locale) {
 
 export default function Register() {
   const { locale, change_locale } = use_locale();
+  const navigate = useNavigate();
   const [brandColor, setBrandColor] = useState("#0f8b8d");
   const [fields, setFields] = useState(INITIAL_FIELDS);
   const [status, setStatus] = useState(null);
@@ -80,7 +82,7 @@ export default function Register() {
     try {
       const error = await submit_registration(fields, brandColor, locale);
       if (error === null) {
-        window.location.assign("/");
+        navigate("/login", { replace: true });
         return;
       }
       setStatus({ kind: "error", text: error });
@@ -140,7 +142,7 @@ export default function Register() {
         </div>
       )}
       {status?.kind === "submitting" && <div className="status" role="status">{t(locale, "status.submitting")}</div>}
-      <Link locale={locale} to="/" id="link.to_login" />
+      <Link locale={locale} to="/login" id="link.to_login" />
     </Shell>
   );
 }

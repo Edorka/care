@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -186,3 +186,23 @@ class ProcedureTypeOut(BaseModel):
     required_specialties: list[str]
     required_resource_categories: list[str]
     required_equipment: list[str]
+
+
+class AppointmentCreate(BaseModel):
+    patient_id: UUID
+    procedure_type_id: UUID
+    worker_id: UUID
+    room_id: UUID
+    starts_at: datetime
+    duration_minutes: int | None = None
+
+
+class AppointmentOut(BaseModel):
+    id: UUID
+    local_id: UUID
+    patient_id: UUID
+    procedure_type_id: UUID
+    worker_id: UUID
+    room_id: UUID
+    starts_at: str
+    duration_minutes: int

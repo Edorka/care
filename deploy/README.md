@@ -50,11 +50,11 @@ so it lives only in the Secret and is injected via `secretKeyRef`.
 Build context is the repository root for both images:
 
 ```sh
-docker build -f deploy/Dockerfile.api -t ghcr.io/edorka/care-api:v0.1 .
-docker build -f deploy/Dockerfile.web -t ghcr.io/edorka/care-web:v0.1 .
+docker build -f deploy/Dockerfile.api -t ghcr.io/edorka/care-api:v0.5 .
+docker build -f deploy/Dockerfile.web -t ghcr.io/edorka/care-web:v0.6 .
 
-docker push ghcr.io/edorka/care-api:v0.1
-docker push ghcr.io/edorka/care-web:v0.1
+docker push ghcr.io/edorka/care-api:v0.5
+docker push ghcr.io/edorka/care-web:v0.6
 ```
 
 `Dockerfile.api` includes `psycopg[binary]`, the PostgreSQL driver SQLAlchemy

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
-import { CATALOGS, persist_locale, resolve_locale, t } from "./messages.js";
+import { locale_options, persist_locale, resolve_locale, t } from "./messages.js";
 
 const API_BASE = process.env.CARE_API_URL ?? "http://localhost:8000";
 const REFRESH_KEY = "care.refresh_token";
@@ -27,20 +27,20 @@ export function Field({ locale, id, label, type = "text", value, onChange, descr
   );
 }
 
-export function Shell({ locale, change_locale, view, children }) {
+export function Shell({ locale, change_locale, view, wide = false, children }) {
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
 
   return (
-    <main>
+    <main className={wide ? "wide" : undefined}>
       <header>
         <h1>{t(locale, `app.title.${view}`)}</h1>
         <label htmlFor="locale">
           <span>{t(locale, "language.label")}</span>
           <select id="locale" value={locale} onChange={change_locale}>
-            {Object.keys(CATALOGS).map((key) => (
-              <option key={key} value={key}>{key.toUpperCase()}</option>
+            {locale_options().map((key) => (
+              <option key={key} value={key}>{t(locale, `locale.${key.toLowerCase().replace("-", "_")}`)}</option>
             ))}
           </select>
         </label>
@@ -51,16 +51,28 @@ export function Shell({ locale, change_locale, view, children }) {
   );
 }
 
-export function use_locale() {
+const LocaleContext = createContext(null);
+
+export function LocaleProvider({ children }) {
   const [locale, setLocale] = useState(resolve_locale);
-  return {
-    locale,
-    change_locale(event) {
-      const next = event.target.value;
-      persist_locale(next);
-      setLocale(next);
-    },
-  };
+  return (
+    <LocaleContext.Provider value={{
+      locale,
+      change_locale(event) {
+        const next = event.target.value;
+        persist_locale(next);
+        setLocale(next);
+      },
+    }}>
+      {children}
+    </LocaleContext.Provider>
+  );
+}
+
+export function use_locale() {
+  const value = useContext(LocaleContext);
+  if (!value) throw new Error("use_locale requires LocaleProvider");
+  return value;
 }
 
 export function Status({ locale, status }) {
@@ -74,7 +86,7 @@ export function Status({ locale, status }) {
 }
 
 export function Link({ locale, to, id }) {
-  return <p className="nav"><a href={to}>{t(locale, id)}</a></p>;
+  return <p className="nav"><a href={to} data-discover="false">{t(locale, id)}</a></p>;
 }
 
 export function store_tokens(pair) {
@@ -105,6 +117,27 @@ export function clear_tokens() {
 
 export function current_access_token() {
   return access_token;
+}
+
+export function authenticated_get(path, locale) {
+  return fetch(api_url(path), {
+    headers: {
+      "Authorization": `Bearer ${access_token ?? ""}`,
+      "Accept-Language": locale,
+    },
+  });
+}
+
+export function authenticated_post(path, locale, body) {
+  return fetch(api_url(path), {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${access_token ?? ""}`,
+      "Accept-Language": locale,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
 }
 
 export async function restore_session(locale) {

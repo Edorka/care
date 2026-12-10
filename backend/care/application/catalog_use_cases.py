@@ -12,8 +12,8 @@ from care.domain.clinic_catalog_repository import (
 )
 
 
-def emit_audit(events: AuditEventRepository, actor_id: UUID, action: str, entity_id: UUID) -> None:
-    events.add(AuditEvent(actor_id=actor_id, action=action, entity_type="patient", entity_id=entity_id, occurred_at=datetime.now(timezone.utc)))
+def emit_audit(events: AuditEventRepository, actor_id: UUID, action: str, entity_id: UUID, entity_type: str = "patient") -> None:
+    events.add(AuditEvent(actor_id=actor_id, action=action, entity_type=entity_type, entity_id=entity_id, occurred_at=datetime.now(timezone.utc)))
 
 
 def add_patient(patients: PatientRepository, events: AuditEventRepository, actor_id: UUID, local_id: UUID, clinical_record_number: str) -> Patient:

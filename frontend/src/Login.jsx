@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import {
   Field,
@@ -14,8 +15,12 @@ import { t } from "./messages.js";
 
 export default function Login() {
   const { locale, change_locale } = use_locale();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [fields, setFields] = useState({ email: "", password: "" });
-  const [status, setStatus] = useState(null);
+  const [status, setStatus] = useState(
+    location.state?.expired ? { kind: "error", text: t(locale, "status.session_expired") } : null
+  );
 
   useEffect(() => {
     restore_session(locale).then((result) => {
@@ -42,8 +47,7 @@ export default function Login() {
         return;
       }
       store_tokens(body);
-      setStatus({ kind: "success", content: t(locale, "status.login_success") });
-      setFields({ email: "", password: "" });
+      navigate("/clinic", { replace: true });
     } catch {
       setStatus({ kind: "error", text: t(locale, "status.generic_error") });
     }

@@ -1,3 +1,4 @@
+from datetime import date
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, Request, Response, status
@@ -8,9 +9,20 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from care.application import catalog_use_cases as catalog
 from care.application import clinic_use_cases as use_cases
+from care.application.appointment_use_cases import (
+    add_appointment,
+    delete_appointment,
+    get_appointment,
+    list_appointments,
+)
 from care.application.login_use_cases import login, refresh
 from care.application.ports import Principal, TokenService
 from care.application.registration_use_cases import register_clinic
+from care.domain.appointment import (
+    AppointmentConflict,
+    AppointmentNotFound,
+    InvalidAppointmentStart,
+)
 from care.domain.clinic import (
     ClinicNotFound,
     ClinicLocal,
@@ -51,6 +63,8 @@ from care.infrastructure.auth.jwt import PyJwtTokenService, jwt_secret_from_env
 from care.infrastructure.http.i18n import resolve_locale, translate
 from care.infrastructure.http.origins import allowed_origin_from_env
 from care.infrastructure.http.schemas import (
+    AppointmentCreate,
+    AppointmentOut,
     ClinicOut,
     ClinicRegister,
     ClinicUpdate,
@@ -78,6 +92,7 @@ from care.infrastructure.http.schemas import (
     WorkerUpdate,
 )
 from care.infrastructure.persistence.clinic_catalog_repository_sql import (
+    SqlAppointmentRepository,
     SqlAuditEventRepository,
     SqlPatientRepository,
     SqlProcedureTypeRepository,
@@ -126,6 +141,9 @@ ERROR_MESSAGE_IDS: dict[type[Exception], tuple[int, str]] = {
     InvalidDuration: (status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_duration"),
     InvalidPackageInfo: (status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_package_info"),
     EmptyCode: (status.HTTP_422_UNPROCESSABLE_CONTENT, "empty_code"),
+    AppointmentNotFound: (status.HTTP_404_NOT_FOUND, "appointment_not_found"),
+    AppointmentConflict: (status.HTTP_409_CONFLICT, "appointment_conflict"),
+    InvalidAppointmentStart: (status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_appointment_start"),
 }
 
 
@@ -240,6 +258,18 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
             required_specialties=[value.value for value in procedure.required_specialties],
             required_resource_categories=[value.value for value in procedure.required_resource_categories],
             required_equipment=procedure.required_equipment,
+        )
+
+    def appointment_out(appointment) -> AppointmentOut:
+        return AppointmentOut(
+            id=appointment.id,
+            local_id=appointment.local_id,
+            patient_id=appointment.patient_id,
+            procedure_type_id=appointment.procedure_type_id,
+            worker_id=appointment.worker_id,
+            room_id=appointment.room_id,
+            starts_at=appointment.starts_at.isoformat(),
+            duration_minutes=appointment.duration_minutes,
         )
 
     @app.post("/login", response_model=TokenOut)
@@ -442,6 +472,38 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
     def delete_procedure(url_name: str, procedure_id: UUID, session: Session = session_dependency, principal: Principal = authenticated) -> Response:
         local_id = resolve_local(url_name, session, principal).id
         catalog.delete_procedure(SqlProcedureTypeRepository(session), local_id, procedure_id)
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+    @app.post("/clinic/locals/{url_name}/appointments", response_model=AppointmentOut, status_code=status.HTTP_201_CREATED, dependencies=[owner])
+    def create_appointment(url_name: str, payload: AppointmentCreate, session: Session = session_dependency, principal: Principal = authenticated) -> AppointmentOut:
+        local_id = resolve_local(url_name, session, principal).id
+        return appointment_out(add_appointment(
+            SqlAppointmentRepository(session), SqlPatientRepository(session), SqlProcedureTypeRepository(session),
+            SqlWorkerRepository(session), SqlRoomRepository(session), SqlAuditEventRepository(session),
+            principal.user_id, local_id, payload.patient_id, payload.procedure_type_id,
+            payload.worker_id, payload.room_id, payload.starts_at, payload.duration_minutes,
+        ))
+
+    @app.get("/clinic/locals/{url_name}/appointments", response_model=list[AppointmentOut])
+    def list_appointments_route(url_name: str, date: date | None = None, session: Session = session_dependency, principal: Principal = authenticated) -> list[AppointmentOut]:
+        local_id = resolve_local(url_name, session, principal).id
+        return [appointment_out(item) for item in list_appointments(
+            SqlAppointmentRepository(session), SqlAuditEventRepository(session), principal.user_id, local_id, date,
+        )]
+
+    @app.get("/clinic/locals/{url_name}/appointments/{appointment_id}", response_model=AppointmentOut)
+    def get_appointment_route(url_name: str, appointment_id: UUID, session: Session = session_dependency, principal: Principal = authenticated) -> AppointmentOut:
+        local_id = resolve_local(url_name, session, principal).id
+        return appointment_out(get_appointment(
+            SqlAppointmentRepository(session), SqlAuditEventRepository(session), principal.user_id, local_id, appointment_id,
+        ))
+
+    @app.delete("/clinic/locals/{url_name}/appointments/{appointment_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[owner])
+    def delete_appointment_route(url_name: str, appointment_id: UUID, session: Session = session_dependency, principal: Principal = authenticated) -> Response:
+        local_id = resolve_local(url_name, session, principal).id
+        delete_appointment(
+            SqlAppointmentRepository(session), SqlAuditEventRepository(session), principal.user_id, local_id, appointment_id,
+        )
         return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     return app

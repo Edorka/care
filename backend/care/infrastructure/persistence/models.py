@@ -2,10 +2,11 @@ import json
 from datetime import date, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from care.application.ports import AuditEvent
+from care.domain.appointment import Appointment
 from care.domain.clinic import Clinic, ClinicLocal
 from care.domain.clinic_catalog import (
     Patient,
@@ -132,6 +133,20 @@ class ProcedureTypeModel(Base):
     required_specialties: Mapped[str] = mapped_column(Text, nullable=False)
     required_resource_categories: Mapped[str] = mapped_column(Text, nullable=False)
     required_equipment: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class AppointmentModel(Base):
+    __tablename__ = "appointments"
+    __table_args__ = (Index("ix_appointments_local_starts", "local_id", "starts_at"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    local_id: Mapped[str] = mapped_column(String(36), ForeignKey("clinic_locals.id", ondelete="CASCADE"), nullable=False)
+    patient_id: Mapped[str] = mapped_column(String(36), ForeignKey("patients.id", ondelete="CASCADE"), nullable=False)
+    procedure_type_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    worker_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    room_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    starts_at: Mapped[str] = mapped_column(String(40), nullable=False)
+    duration_minutes: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
 class AuditEventModel(Base):
@@ -350,4 +365,30 @@ def user_to_domain(model: UserModel) -> User:
         password_updated_at=string_to_timestamp(model.password_updated_at),
         deactivated_at=string_to_timestamp(model.deactivated_at),
         creator_id=None if model.creator_id is None else UUID(model.creator_id),
+    )
+
+
+def appointment_to_model(appointment: Appointment) -> AppointmentModel:
+    return AppointmentModel(
+        id=str(appointment.id),
+        local_id=str(appointment.local_id),
+        patient_id=str(appointment.patient_id),
+        procedure_type_id=str(appointment.procedure_type_id),
+        worker_id=str(appointment.worker_id),
+        room_id=str(appointment.room_id),
+        starts_at=timestamp_to_string(appointment.starts_at),
+        duration_minutes=appointment.duration_minutes,
+    )
+
+
+def appointment_to_domain(model: AppointmentModel) -> Appointment:
+    return Appointment(
+        id=UUID(model.id),
+        local_id=UUID(model.local_id),
+        patient_id=UUID(model.patient_id),
+        procedure_type_id=UUID(model.procedure_type_id),
+        worker_id=UUID(model.worker_id),
+        room_id=UUID(model.room_id),
+        starts_at=string_to_timestamp(model.starts_at),
+        duration_minutes=model.duration_minutes,
     )

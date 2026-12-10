@@ -33,6 +33,50 @@ export const CATALOGS = {
     "status.session_restored": "Session restored",
     "status.refresh_failed": "The session could not be restored. Please sign in again.",
     "status.generic_error": "The request could not be completed. Please review the data and try again.",
+    "app.title.clinic": "Care — clinic",
+    "clinic.locals": "Locations",
+    "clinic.today": "Today",
+    "clinic.agenda_empty": "No appointments scheduled for today.",
+    "status.no_locals": "This clinic has no locations yet.",
+    "status.session_expired": "Your session has expired. Please sign in again.",
+    "action.patients": "Patients",
+    "action.configure": "Configure",
+    "action.expand": "Expand",
+    "action.collapse": "Collapse",
+    "configure.workers": "Workers",
+    "configure.rooms": "Rooms",
+
+    "placeholder.workers": "Workers",
+    "placeholder.rooms": "Rooms",
+    "placeholder.patients": "Today's agenda",
+    "placeholder.empty": "Nothing to show yet.",
+    "placeholder.worker_specialty": "Specialty",
+    "link.back_to_clinic": "Back to clinic",
+    "specialty.administrative": "Administrative",
+    "specialty.auxiliar": "Auxiliar",
+    "specialty.orthodontist": "Orthodontist",
+    "specialty.dentist": "Dentist",
+    "locale.en_us": "English (US)",
+    "locale.en_gb": "English (UK)",
+    "locale.es_es": "Español (España)",
+    "field.code": "Code",
+    "field.specialty": "Specialty",
+    "field.clinical_record_number": "Clinical record number",
+    "action.create_room": "Add room",
+    "action.create_patient": "Add patient",
+    "action.create_worker": "Add worker",
+    "status.created": "Saved.",
+    "status.create_failed": "The item could not be created. Please review the data and try again.",
+    "field.patient": "Patient",
+    "field.procedure": "Procedure",
+    "field.worker": "Worker",
+    "field.room": "Room",
+    "field.starts_at": "Date and time",
+    "action.create_appointment": "Book appointment",
+    "section.appointments": "Appointments",
+    "status.appointment_conflict": "The room or the worker is already booked at that time.",
+    "status.load_failed": "The agenda could not be loaded.",
+    "placeholder.no_appointments": "No appointments scheduled for this day.",
   },
   es: {
     "app.title.login": "Care — iniciar sesión",
@@ -68,32 +112,94 @@ export const CATALOGS = {
     "status.session_restored": "Sesión restablecida",
     "status.refresh_failed": "No se pudo restablecer la sesión. Inicie sesión de nuevo.",
     "status.generic_error": "No se pudo completar la solicitud. Revise los datos e inténtelo de nuevo.",
+    "app.title.clinic": "Care — clínica",
+    "clinic.locals": "Sedes",
+    "clinic.today": "Hoy",
+    "clinic.agenda_empty": "No hay citas programadas para hoy.",
+    "status.no_locals": "Esta clínica todavía no tiene sedes.",
+    "status.session_expired": "Su sesión ha caducado. Inicie sesión de nuevo.",
+    "action.patients": "Pacientes",
+    "action.configure": "Configurar",
+    "action.expand": "Expandir",
+    "action.collapse": "Contraer",
+    "configure.workers": "Trabajadores",
+    "configure.rooms": "Salas",
+
+    "placeholder.workers": "Trabajadores",
+    "placeholder.rooms": "Salas",
+    "placeholder.patients": "Agenda de hoy",
+    "placeholder.empty": "Todavía no hay nada que mostrar.",
+    "placeholder.worker_specialty": "Especialidad",
+    "link.back_to_clinic": "Volver a la clínica",
+    "specialty.administrative": "Administrativo",
+    "specialty.auxiliar": "Auxiliar",
+    "specialty.orthodontist": "Ortodoncista",
+    "specialty.dentist": "Dentista",
+    "locale.en_us": "English (US)",
+    "locale.en_gb": "English (UK)",
+    "locale.es_es": "Español (España)",
+    "field.code": "Código",
+    "field.specialty": "Especialidad",
+    "field.clinical_record_number": "Número de historia clínica",
+    "action.create_room": "Añadir sala",
+    "action.create_patient": "Añadir paciente",
+    "action.create_worker": "Añadir trabajador",
+    "status.created": "Guardado.",
+    "status.create_failed": "No se pudo crear el elemento. Revise los datos e inténtelo de nuevo.",
+    "field.patient": "Paciente",
+    "field.procedure": "Procedimiento",
+    "field.worker": "Trabajador",
+    "field.room": "Sala",
+    "field.starts_at": "Fecha y hora",
+    "action.create_appointment": "Reservar cita",
+    "section.appointments": "Citas",
+    "status.appointment_conflict": "La sala o el trabajador ya tienen una cita a esa hora.",
+    "status.load_failed": "No se pudo cargar la agenda.",
+    "placeholder.no_appointments": "No hay citas programadas para este día.",
   },
 };
 
 const STORAGE_KEY = "care.locale";
-const DEFAULT_LOCALE = "en";
+const DEFAULT_LOCALE = "en-US";
+
+export const LOCALES = {
+  "en-US": { text: "en", label: "locale.en_us" },
+  "en-GB": { text: "en", label: "locale.en_gb" },
+  "es-ES": { text: "es", label: "locale.es_es" },
+};
+
+const LEGACY_LOCALES = { en: "en-US", es: "es-ES" };
 
 export function t(locale, key) {
-  return CATALOGS[locale][key];
+  return CATALOGS[LOCALES[locale].text][key];
 }
 
-function is_locale(value) {
-  return Object.hasOwn(CATALOGS, value);
+export function locale_options() {
+  return Object.keys(LOCALES);
+}
+
+function normalise(value) {
+  if (!value) return null;
+  if (Object.hasOwn(LOCALES, value)) return value;
+  if (Object.hasOwn(LEGACY_LOCALES, value)) return LEGACY_LOCALES[value];
+  return null;
 }
 
 export function stored_locale() {
   try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    return is_locale(value) ? value : null;
+    return normalise(localStorage.getItem(STORAGE_KEY));
   } catch {
     return null;
   }
 }
 
 export function browser_locale() {
-  const primary = navigator.language.split("-")[0].toLowerCase();
-  return is_locale(primary) ? primary : null;
+  const tag = navigator.language.toLowerCase();
+  if (Object.hasOwn(LOCALES, navigator.language)) return navigator.language;
+  const primary = tag.split("-")[0];
+  if (primary === "es") return "es-ES";
+  if (primary === "en") return tag.startsWith("en-gb") || ["en-au", "en-nz", "en-ie"].includes(tag) ? "en-GB" : "en-US";
+  return null;
 }
 
 export function resolve_locale() {
