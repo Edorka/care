@@ -2,11 +2,12 @@ from datetime import datetime, timezone
 from uuid import UUID
 
 from care.application.ports import AuditEvent, AuditEventRepository
-from care.domain.clinic_catalog import Patient, ProcedureType, Resource, Room, Worker, ensure_code
+from care.domain.clinic_catalog import Patient, ProcedureType, Resource, Room, RoomCapability, Worker, ensure_code
 from care.domain.clinic_catalog_repository import (
     PatientRepository,
     ProcedureTypeRepository,
     ResourceRepository,
+    RoomCapabilityRepository,
     RoomRepository,
     WorkerRepository,
 )
@@ -74,6 +75,27 @@ def update_room(rooms: RoomRepository, local_id: UUID, room_id: UUID, code: str,
 
 def delete_room(rooms: RoomRepository, local_id: UUID, room_id: UUID) -> None:
     rooms.delete(local_id, room_id)
+
+
+def list_room_capabilities(
+    capabilities: RoomCapabilityRepository, rooms: RoomRepository, local_id: UUID, room_id: UUID
+) -> list[RoomCapability]:
+    rooms.get(local_id, room_id)
+    return capabilities.list_for_room(local_id, room_id)
+
+
+def replace_room_capabilities(
+    capabilities: RoomCapabilityRepository,
+    rooms: RoomRepository,
+    procedures: ProcedureTypeRepository,
+    local_id: UUID,
+    room_id: UUID,
+    procedure_type_ids: list[UUID],
+) -> list[RoomCapability]:
+    rooms.get(local_id, room_id)
+    for procedure_type_id in procedure_type_ids:
+        procedures.get(local_id, procedure_type_id)
+    return capabilities.replace_for_room(local_id, room_id, procedure_type_ids)
 
 
 def add_resource(resources: ResourceRepository, local_id: UUID, barcode: str, category: str, package_info: dict, reception_date, due_date) -> Resource:

@@ -3,7 +3,7 @@ from typing import Protocol
 from uuid import UUID
 
 from care.domain.appointment import Appointment
-from care.domain.clinic_catalog import Patient, ProcedureType, Resource, Room, Worker
+from care.domain.clinic_catalog import Patient, ProcedureType, Resource, Room, RoomCapability, Worker
 
 
 class PatientRepository(Protocol):
@@ -20,6 +20,11 @@ class RoomRepository(Protocol):
     def list_for_local(self, local_id: UUID) -> list[Room]: ...
     def save(self, room: Room) -> None: ...
     def delete(self, local_id: UUID, room_id: UUID) -> None: ...
+
+
+class RoomCapabilityRepository(Protocol):
+    def list_for_room(self, local_id: UUID, room_id: UUID) -> list[RoomCapability]: ...
+    def replace_for_room(self, local_id: UUID, room_id: UUID, procedure_type_ids: list[UUID]) -> list[RoomCapability]: ...
 
 
 class ResourceRepository(Protocol):

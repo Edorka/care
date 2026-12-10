@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
+import Icon from "./Icon.jsx";
 import { locale_options, persist_locale, resolve_locale, t } from "./messages.js";
 
 const API_BASE = process.env.CARE_API_URL ?? "http://localhost:8000";
@@ -27,7 +28,19 @@ export function Field({ locale, id, label, type = "text", value, onChange, descr
   );
 }
 
-export function Shell({ locale, change_locale, view, wide = false, children }) {
+export function DemoNotice({ locale, plain = false }) {
+  return (
+    <p className={plain ? "demo-notice" : "notice"}>
+      <span>{t(locale, "demo.notice")}</span>{" "}
+      <span>{t(locale, "link.visit_project")}</span>{" "}
+      <a href="https://github.com/Edorka/care" target="_blank" rel="noopener noreferrer" aria-label={t(locale, "link.github")}>
+        <Icon name="github" className="icon icon-github" />
+      </a>
+    </p>
+  );
+}
+
+export function Shell({ locale, change_locale, view, wide = false, showNotice = true, children }) {
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
@@ -45,8 +58,8 @@ export function Shell({ locale, change_locale, view, wide = false, children }) {
           </select>
         </label>
       </header>
-      <p className="notice">{t(locale, "demo.notice")}</p>
       {children}
+      {showNotice && <DemoNotice locale={locale} plain={wide} />}
     </main>
   );
 }
@@ -131,6 +144,18 @@ export function authenticated_get(path, locale) {
 export function authenticated_post(path, locale, body) {
   return fetch(api_url(path), {
     method: "POST",
+    headers: {
+      "Authorization": `Bearer ${access_token ?? ""}`,
+      "Accept-Language": locale,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+export function authenticated_put(path, locale, body) {
+  return fetch(api_url(path), {
+    method: "PUT",
     headers: {
       "Authorization": `Bearer ${access_token ?? ""}`,
       "Accept-Language": locale,

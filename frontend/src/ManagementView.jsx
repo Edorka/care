@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { Link, authenticated_get, clear_tokens, use_locale } from "./App.jsx";
+import { Link as BackLink, authenticated_get, clear_tokens, use_locale } from "./App.jsx";
 import CreateForm, { CREATE_FORMS } from "./CreateForm.jsx";
+import Icon from "./Icon.jsx";
 import { t } from "./messages.js";
 
 const SECTION_KEYS = {
@@ -25,6 +26,7 @@ export default function ManagementView({ section }) {
   const { url_name } = useParams();
   const navigate = useNavigate();
   const [items, setItems] = useState(null);
+  const [capability_counts, setCapabilityCounts] = useState({});
   const [status, setStatus] = useState(null);
 
   const load_items = useCallback(async () => {
@@ -51,10 +53,21 @@ export default function ManagementView({ section }) {
     load_items();
   }, [load_items]);
 
+  useEffect(() => {
+    if (section !== "rooms" || !items) return;
+    const base = `/clinic/locals/${encodeURIComponent(url_name)}`;
+    Promise.all(items.map(async (room) => {
+      const response = await authenticated_get(`${base}/rooms/${room.id}/capabilities`, locale);
+      if (!response.ok) return [room.id, 0];
+      const body = await response.json();
+      return [room.id, body.procedure_type_ids.length];
+    })).then((entries) => setCapabilityCounts(Object.fromEntries(entries))).catch(() => setCapabilityCounts({}));
+  }, [section, url_name, locale, items]);
+
   return (
     <>
       <h2>{t(locale, SECTION_KEYS[section])}</h2>
-      <Link locale={locale} to="/clinic" id="link.back_to_clinic" />
+      <BackLink locale={locale} to="/clinic" id="link.back_to_clinic" />
       {section in CREATE_FORMS && (
         <CreateForm
           section={section}
@@ -72,7 +85,26 @@ export default function ManagementView({ section }) {
       {items && items.length === 0 && (
         <p className="empty-state" role="status">{t(locale, "placeholder.empty")}</p>
       )}
-      {items && items.length > 0 && (
+      {items && items.length > 0 && section === "rooms" && (
+        <ul className="item-list room-list">
+          {items.map((room) => (
+            <li key={room.id}>
+              <span className="room-name" title={room.name}>{room.name}</span>
+              <span className="item-meta">{room.code}</span>
+              <span className="room-count">{t(locale, "field.procedure_count")}: {capability_counts[room.id] ?? 0}</span>
+              <a
+                className="edit-link"
+                href={`/clinic/${encodeURIComponent(url_name)}/rooms/${room.id}`}
+                aria-label={t(locale, "action.edit_room")}
+                title={t(locale, "action.edit_room")}
+              >
+                <Icon name="pencil" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {items && items.length > 0 && section !== "rooms" && (
         <ul className="item-list">
           {items.map((item) => {
             const label = item_label(locale, section, item);

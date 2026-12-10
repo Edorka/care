@@ -32,7 +32,7 @@ spec:
             - -c
             - until pg_isready -h postgres; do sleep 2; done
         - name: migrate
-          image: ghcr.io/edorka/care-api:v0.5
+          image: ghcr.io/edorka/care-api:v0.7
           imagePullPolicy: IfNotPresent
           command: [ "alembic", "upgrade", "head" ]
           env:
@@ -40,7 +40,7 @@ spec:
               valueFrom: { secretKeyRef: { name: care-postgres, key: url } }
       containers:
         - name: api
-          image: ghcr.io/edorka/care-api:v0.5
+          image: ghcr.io/edorka/care-api:v0.7
           imagePullPolicy: IfNotPresent
           ports: [ { containerPort: 8000 } ]
           env:

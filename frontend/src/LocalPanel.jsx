@@ -1,7 +1,6 @@
 import { useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import AgendaPanel from "./AgendaPanel.jsx";
 import ConfigureMenu from "./ConfigureMenu.jsx";
 import Icon from "./Icon.jsx";
 import { t } from "./messages.js";
@@ -45,7 +44,6 @@ export default function LocalPanel({ locale, local, expanded_by_default }) {
             <Icon name="calendar" />
             <span>{t(locale, "section.appointments")}</span>
           </button>
-          <AgendaPanel locale={locale} url_name={local.url_name} />
         </div>
       )}
     </section>

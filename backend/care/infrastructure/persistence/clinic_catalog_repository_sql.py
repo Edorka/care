@@ -19,6 +19,7 @@ from care.domain.clinic_catalog import (
     Resource,
     ResourceNotFound,
     Room,
+    RoomCapability,
     RoomCodeExists,
     RoomNotFound,
     Worker,
@@ -28,6 +29,7 @@ from care.infrastructure.persistence.models import (
     AppointmentModel,
     AuditEventModel,
     PatientModel,
+    RoomCapabilityModel,
     ProcedureTypeModel,
     ResourceModel,
     RoomModel,
@@ -42,6 +44,8 @@ from care.infrastructure.persistence.models import (
     procedure_to_model,
     resource_to_domain,
     resource_to_model,
+    room_capability_to_domain,
+    room_capability_to_model,
     room_to_domain,
     room_to_model,
     worker_to_domain,
@@ -130,6 +134,36 @@ class SqlRoomRepository(SqlLocalScopedRepository):
         model.code = room.code
         model.name = room.name
         model.active = room.active
+
+
+class SqlRoomCapabilityRepository:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def list_for_room(self, local_id: UUID, room_id: UUID) -> list[RoomCapability]:
+        query = (
+            select(RoomCapabilityModel)
+            .where(RoomCapabilityModel.local_id == str(local_id), RoomCapabilityModel.room_id == str(room_id))
+            .order_by(RoomCapabilityModel.procedure_type_id)
+        )
+        return [room_capability_to_domain(model) for model in self.session.scalars(query).all()]
+
+    def replace_for_room(self, local_id: UUID, room_id: UUID, procedure_type_ids: list[UUID]) -> list[RoomCapability]:
+        existing = self.session.scalars(
+            select(RoomCapabilityModel).where(
+                RoomCapabilityModel.local_id == str(local_id), RoomCapabilityModel.room_id == str(room_id)
+            )
+        ).all()
+        for model in existing:
+            self.session.delete(model)
+        self.session.flush()
+        capabilities = [
+            RoomCapability.register(local_id, room_id, procedure_type_id) for procedure_type_id in dict.fromkeys(procedure_type_ids)
+        ]
+        for capability in capabilities:
+            self.session.add(room_capability_to_model(capability))
+        self.session.commit()
+        return capabilities
 
 
 class SqlResourceRepository(SqlLocalScopedRepository):

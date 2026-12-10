@@ -183,6 +183,18 @@ class Room:
 
 
 @dataclass
+class RoomCapability:
+    id: UUID
+    local_id: UUID
+    room_id: UUID
+    procedure_type_id: UUID
+
+    @classmethod
+    def register(cls, local_id: UUID, room_id: UUID, procedure_type_id: UUID) -> "RoomCapability":
+        return cls(id=uuid4(), local_id=local_id, room_id=room_id, procedure_type_id=procedure_type_id)
+
+
+@dataclass
 class Resource:
     id: UUID
     local_id: UUID

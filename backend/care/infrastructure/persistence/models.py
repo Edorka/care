@@ -14,6 +14,7 @@ from care.domain.clinic_catalog import (
     Resource,
     ResourceCategory,
     Room,
+    RoomCapability,
     Worker,
     WorkerSpecialty,
 )
@@ -95,6 +96,16 @@ class RoomModel(Base):
     code: Mapped[str] = mapped_column(String(120), nullable=False)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     active: Mapped[bool] = mapped_column(nullable=False, default=True)
+
+
+class RoomCapabilityModel(Base):
+    __tablename__ = "room_capabilities"
+    __table_args__ = (UniqueConstraint("room_id", "procedure_type_id", name="uq_room_capabilities_room_procedure"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    local_id: Mapped[str] = mapped_column(String(36), ForeignKey("clinic_locals.id", ondelete="CASCADE"), nullable=False)
+    room_id: Mapped[str] = mapped_column(String(36), ForeignKey("rooms.id", ondelete="CASCADE"), nullable=False)
+    procedure_type_id: Mapped[str] = mapped_column(String(36), ForeignKey("procedure_types.id", ondelete="CASCADE"), nullable=False)
 
 
 class ResourceModel(Base):
@@ -266,6 +277,24 @@ def room_to_domain(model: RoomModel) -> Room:
         code=model.code,
         name=model.name,
         active=model.active,
+    )
+
+
+def room_capability_to_model(capability: RoomCapability) -> RoomCapabilityModel:
+    return RoomCapabilityModel(
+        id=str(capability.id),
+        local_id=str(capability.local_id),
+        room_id=str(capability.room_id),
+        procedure_type_id=str(capability.procedure_type_id),
+    )
+
+
+def room_capability_to_domain(model: RoomCapabilityModel) -> RoomCapability:
+    return RoomCapability(
+        id=UUID(model.id),
+        local_id=UUID(model.local_id),
+        room_id=UUID(model.room_id),
+        procedure_type_id=UUID(model.procedure_type_id),
     )
 
 

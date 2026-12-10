@@ -7,6 +7,7 @@ import {
   Shell,
   Status,
   api_url,
+  DemoNotice,
   restore_session,
   store_tokens,
   use_locale,
@@ -54,10 +55,11 @@ export default function Login() {
   }
 
   return (
-    <Shell locale={locale} change_locale={change_locale} view="login">
+    <Shell locale={locale} change_locale={change_locale} view="login" showNotice={false}>
       <form onSubmit={handle_submit}>
         <Field locale={locale} id="email" label="field.email" type="email" value={fields.email} onChange={change_field} />
         <Field locale={locale} id="password" label="field.password" type="password" value={fields.password} onChange={change_field} />
+        <DemoNotice locale={locale} />
         <button type="submit">{t(locale, "action.login")}</button>
       </form>
       <Link locale={locale} to="/register" id="link.to_register" />

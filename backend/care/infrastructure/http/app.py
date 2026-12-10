@@ -83,6 +83,8 @@ from care.infrastructure.http.schemas import (
     ResourceCreate,
     ResourceOut,
     ResourceUpdate,
+    RoomCapabilitiesOut,
+    RoomCapabilitiesUpdate,
     RoomCreate,
     RoomOut,
     RoomUpdate,
@@ -97,6 +99,7 @@ from care.infrastructure.persistence.clinic_catalog_repository_sql import (
     SqlPatientRepository,
     SqlProcedureTypeRepository,
     SqlResourceRepository,
+    SqlRoomCapabilityRepository,
     SqlRoomRepository,
     SqlWorkerRepository,
 )
@@ -395,6 +398,21 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
         local_id = resolve_local(url_name, session, principal).id
         catalog.delete_room(SqlRoomRepository(session), local_id, room_id)
         return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+    @app.get("/clinic/locals/{url_name}/rooms/{room_id}/capabilities", response_model=RoomCapabilitiesOut)
+    def list_room_capabilities(url_name: str, room_id: UUID, session: Session = session_dependency, principal: Principal = authenticated) -> RoomCapabilitiesOut:
+        local_id = resolve_local(url_name, session, principal).id
+        capabilities = catalog.list_room_capabilities(SqlRoomCapabilityRepository(session), SqlRoomRepository(session), local_id, room_id)
+        return RoomCapabilitiesOut(procedure_type_ids=[item.procedure_type_id for item in capabilities])
+
+    @app.put("/clinic/locals/{url_name}/rooms/{room_id}/capabilities", response_model=RoomCapabilitiesOut, dependencies=[owner])
+    def replace_room_capabilities(url_name: str, room_id: UUID, payload: RoomCapabilitiesUpdate, session: Session = session_dependency, principal: Principal = authenticated) -> RoomCapabilitiesOut:
+        local_id = resolve_local(url_name, session, principal).id
+        capabilities = catalog.replace_room_capabilities(
+            SqlRoomCapabilityRepository(session), SqlRoomRepository(session), SqlProcedureTypeRepository(session),
+            local_id, room_id, payload.procedure_type_ids,
+        )
+        return RoomCapabilitiesOut(procedure_type_ids=[item.procedure_type_id for item in capabilities])
 
     @app.post("/clinic/locals/{url_name}/resources", response_model=ResourceOut, status_code=status.HTTP_201_CREATED, dependencies=[owner])
     def add_resource(url_name: str, payload: ResourceCreate, session: Session = session_dependency, principal: Principal = authenticated) -> ResourceOut:

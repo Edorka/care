@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { Link, authenticated_get, clear_tokens, use_locale } from "./App.jsx";
-import AgendaPanel from "./AgendaPanel.jsx";
 import CreateForm from "./CreateForm.jsx";
 import { t } from "./messages.js";
 
@@ -14,7 +13,6 @@ export default function AppointmentsView() {
   const navigate = useNavigate();
   const [sources, setSources] = useState({});
   const [status, setStatus] = useState(null);
-  const [reload, setReload] = useState(0);
 
   const base = `/clinic/locals/${encodeURIComponent(url_name)}`;
 
@@ -28,15 +26,22 @@ export default function AppointmentsView() {
       }
       if (responses.some((response) => !response.ok)) throw new Error("request failed");
       const bodies = await Promise.all(responses.map((response) => response.json()));
-      setSources(Object.fromEntries(SOURCE_ENDPOINTS.map((endpoint, index) => [endpoint, bodies[index]])));
+      const rooms = bodies[SOURCE_ENDPOINTS.indexOf("rooms")];
+      const enriched_rooms = await Promise.all(rooms.map(async (room) => {
+        const response = await authenticated_get(`${base}/rooms/${room.id}/capabilities`, locale);
+        if (!response.ok) return { ...room, capable_procedure_ids: [] };
+        const body = await response.json();
+        return { ...room, capable_procedure_ids: body.procedure_type_ids };
+      }));
+      const by_endpoint = Object.fromEntries(SOURCE_ENDPOINTS.map((endpoint, index) => [endpoint, bodies[index]]));
+      by_endpoint.rooms = enriched_rooms;
+      setSources(by_endpoint);
     } catch {
       setStatus({ kind: "error", text: t(locale, "status.load_failed") });
     }
   }, [base, locale, navigate]);
 
   useEffect(() => { load_sources(); }, [load_sources]);
-
-  const on_created = useCallback(() => setReload((value) => value + 1), []);
 
   return (
     <>
@@ -47,7 +52,6 @@ export default function AppointmentsView() {
         url_name={url_name}
         locale={locale}
         sources={sources}
-        on_created={on_created}
         on_status={setStatus}
       />
       {status && (
@@ -55,7 +59,6 @@ export default function AppointmentsView() {
           {status.text ?? status.content}
         </p>
       )}
-      <AgendaPanel key={reload} locale={locale} url_name={url_name} />
     </>
   );
 }

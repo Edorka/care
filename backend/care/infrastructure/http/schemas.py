@@ -111,6 +111,14 @@ class RoomOut(BaseModel):
     active: bool
 
 
+class RoomCapabilitiesOut(BaseModel):
+    procedure_type_ids: list[UUID]
+
+
+class RoomCapabilitiesUpdate(BaseModel):
+    procedure_type_ids: list[UUID]
+
+
 class ResourceCreate(BaseModel):
     barcode: str = Field(max_length=120)
     category: str

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { Field, Link, Shell, Status, api_url, use_locale } from "./App.jsx";
+import { DemoNotice, Field, Link, Shell, Status, api_url, use_locale } from "./App.jsx";
 import { t } from "./messages.js";
 
 const INITIAL_FIELDS = {
@@ -92,7 +92,7 @@ export default function Register() {
   }
 
   return (
-    <Shell locale={locale} change_locale={change_locale} view="register">
+    <Shell locale={locale} change_locale={change_locale} view="register" showNotice={false}>
       <form onSubmit={handle_submit}>
         <h2>{t(locale, "section.clinic")}</h2>
         <Field locale={locale} id="clinic_name" label="field.clinic_name" value={fields.clinic_name} onChange={change_field} />
@@ -133,6 +133,7 @@ export default function Register() {
           <input id="address" name="address" type="text" maxLength="200" value={fields.address} onChange={change_field} />
         </label>
 
+        <DemoNotice locale={locale} />
         <button type="submit" disabled={!canSubmit}>{t(locale, "action.register")}</button>
       </form>
 
