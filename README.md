@@ -1,5 +1,16 @@
 # Care
 
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?logo=sqlalchemy&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Parcel](https://img.shields.io/badge/Parcel-2-DF8737?logo=parcel&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-k3s-326CE5?logo=kubernetes&logoColor=white)
+![Traefik](https://img.shields.io/badge/Traefik-24A1C1?logo=traefikproxy&logoColor=white)
+![cert-manager](https://img.shields.io/badge/cert--manager-Let%27s%20Encrypt-3D5969)
+![pytest](https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white)
+
 Clinic and appointment management (dental clinics first), built privacy-first.
 
 ## How we work
@@ -85,6 +96,27 @@ CARE_API_URL=https://api.example.com npm run build
 Otherwise the dev default `http://localhost:8000` is used, and `/login`,
 `/refresh` and `/clinics/register` are appended to it.
 
+### Deployed instance
+
+The demo is live at **<https://care.ai.abscin.de>**. DNS points
+`care.ai.abscin.de` at the k3s node `159.173.142.230`, and cert-manager issued a
+valid Let's Encrypt certificate for that host (HTTP-01 via the `letsencrypt`
+ClusterIssuer). Traefik terminates TLS and redirects HTTP to HTTPS; nginx serves
+the SPA and reverse-proxies the API same-origin.
+
+```sh
+export KUBECONFIG=~/.kube/sommebeer
+kubectl -n care get certificate care-web-tls   # READY=True
+kubectl -n care get pods                       # postgres, api, web
+kubectl apply -f deploy/                       # full recipe, see deploy/README.md
+```
+
+The stack runs in the `care` namespace: a PostgreSQL 17 StatefulSet, the FastAPI
+Deployment (with Alembic migrations in an init container), and the nginx web
+Deployment. Images are published to `ghcr.io/edorka`. Secrets
+(`care-secrets`, `care-postgres`, `ghcr-pull`) are created out-of-band and are
+never committed.
+
 ### Dental Nomenclator
 
 `backend/care/infrastructure/seed/nomenclator.json` contains the 301 leaf
@@ -163,3 +195,11 @@ the *Appointments* button below *Patients* on each local.
 > whose display format follows the browser's UI language rather than the app's
 > locale selector (native controls cannot be restyled from JS/CSS). Times shown
 > in the agenda are locale-aware via `Intl.DateTimeFormat`.
+
+## Coded with
+
+Built with [OpenCode](https://opencode.ai) using the **Hy4** model.
+
+Spec-driven end to end: feature specs, constitution-gated plans and task lists
+under `specs/`, followed by implementation, tests and the Kubernetes recipes in
+`deploy/`.
