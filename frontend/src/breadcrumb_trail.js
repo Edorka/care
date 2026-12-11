@@ -3,7 +3,7 @@ import { t } from "./messages.js";
 const SECTION_KEYS = {
   workers: "configure.workers",
   rooms: "configure.rooms",
-  patients: "placeholder.patients",
+  patients: "action.patients",
   appointments: "section.appointments",
 };
 

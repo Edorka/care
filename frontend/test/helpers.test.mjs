@@ -64,6 +64,11 @@ test("room detail trail links Rooms one level up", () => {
   ]);
 });
 
+test("patients trail ends with Patients, not Today's agenda", () => {
+  const trail = trail_for("/clinic/centro/patients", "en-US", "Centro");
+  assert.equal(trail[2].label, "Patients");
+});
+
 test("clinic home has no trail", () => {
   assert.deepEqual(trail_for("/clinic", "en-US"), []);
   assert.deepEqual(trail_for("/login", "en-US"), []);
