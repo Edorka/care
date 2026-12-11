@@ -15,9 +15,11 @@ from care.domain.clinic_catalog import (
     ResourceCategory,
     Room,
     RoomCapability,
+    Unit,
     Worker,
     WorkerSpecialty,
 )
+from care.domain.consumption import Consumption, ConsumptionStatus
 from care.domain.user import Role, User
 
 
@@ -69,14 +71,6 @@ def string_to_codes(value: str) -> list[str]:
     return json.loads(value)
 
 
-def json_to_string(value: dict) -> str:
-    return json.dumps(value, sort_keys=True, ensure_ascii=False)
-
-
-def string_to_json(value: str) -> dict:
-    return json.loads(value)
-
-
 class PatientModel(Base):
     __tablename__ = "patients"
     __table_args__ = (UniqueConstraint("local_id", "clinical_record_number", name="uq_patients_record_number"),)
@@ -110,15 +104,32 @@ class RoomCapabilityModel(Base):
 
 class ResourceModel(Base):
     __tablename__ = "resources"
-    __table_args__ = (UniqueConstraint("barcode", name="uq_resources_barcode"),)
+    __table_args__ = (UniqueConstraint("local_id", "gtin", "lot", name="uq_resources_batch"),)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     local_id: Mapped[str] = mapped_column(String(36), ForeignKey("clinic_locals.id", ondelete="CASCADE"), nullable=False)
-    barcode: Mapped[str] = mapped_column(String(120), nullable=False)
+    gtin: Mapped[str] = mapped_column(String(32), nullable=False)
+    lot: Mapped[str] = mapped_column(String(40), nullable=False)
     category: Mapped[str] = mapped_column(String(32), nullable=False)
-    package_info: Mapped[str] = mapped_column(Text, nullable=False)
-    reception_date: Mapped[str] = mapped_column(String(10), nullable=False)
+    production_date: Mapped[str | None] = mapped_column(String(10), nullable=True)
     due_date: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    reception_date: Mapped[str] = mapped_column(String(10), nullable=False)
+    max_units: Mapped[int] = mapped_column(Integer, nullable=False)
+    units_left: Mapped[int] = mapped_column(Integer, nullable=False)
+    unit: Mapped[str] = mapped_column(String(16), nullable=False)
+
+
+class ConsumptionModel(Base):
+    __tablename__ = "consumptions"
+    __table_args__ = (Index("ix_consumptions_appointment", "appointment_id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    appointment_id: Mapped[str] = mapped_column(String(36), ForeignKey("appointments.id", ondelete="CASCADE"), nullable=False)
+    resource_id: Mapped[str] = mapped_column(String(36), ForeignKey("resources.id", ondelete="CASCADE"), nullable=False)
+    units: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    reserved_at: Mapped[str] = mapped_column(String(40), nullable=False)
+    used_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
 
 
 class WorkerModel(Base):
@@ -302,11 +313,15 @@ def resource_to_model(resource: Resource) -> ResourceModel:
     return ResourceModel(
         id=str(resource.id),
         local_id=str(resource.local_id),
-        barcode=resource.barcode,
+        gtin=resource.gtin,
+        lot=resource.lot,
         category=resource.category.value,
-        package_info=json_to_string(resource.package_info),
-        reception_date=date_to_string(resource.reception_date),
+        production_date=optional_date_to_string(resource.production_date),
         due_date=optional_date_to_string(resource.due_date),
+        reception_date=date_to_string(resource.reception_date),
+        max_units=resource.max_units,
+        units_left=resource.units_left,
+        unit=resource.unit.value,
     )
 
 
@@ -314,11 +329,39 @@ def resource_to_domain(model: ResourceModel) -> Resource:
     return Resource(
         id=UUID(model.id),
         local_id=UUID(model.local_id),
-        barcode=model.barcode,
+        gtin=model.gtin,
+        lot=model.lot,
         category=ResourceCategory(model.category),
-        package_info=string_to_json(model.package_info),
-        reception_date=string_to_date(model.reception_date),
+        production_date=optional_string_to_date(model.production_date),
         due_date=optional_string_to_date(model.due_date),
+        reception_date=string_to_date(model.reception_date),
+        max_units=model.max_units,
+        units_left=model.units_left,
+        unit=Unit(model.unit),
+    )
+
+
+def consumption_to_model(consumption: Consumption) -> ConsumptionModel:
+    return ConsumptionModel(
+        id=str(consumption.id),
+        appointment_id=str(consumption.appointment_id),
+        resource_id=str(consumption.resource_id),
+        units=consumption.units,
+        status=consumption.status.value,
+        reserved_at=timestamp_to_string(consumption.reserved_at),
+        used_at=timestamp_to_string(consumption.used_at),
+    )
+
+
+def consumption_to_domain(model: ConsumptionModel) -> Consumption:
+    return Consumption(
+        id=UUID(model.id),
+        appointment_id=UUID(model.appointment_id),
+        resource_id=UUID(model.resource_id),
+        units=model.units,
+        status=ConsumptionStatus(model.status),
+        reserved_at=string_to_timestamp(model.reserved_at),
+        used_at=string_to_timestamp(model.used_at),
     )
 
 

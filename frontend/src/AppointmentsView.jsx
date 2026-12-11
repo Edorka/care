@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   authenticated_delete,
   authenticated_get,
+  authenticated_post,
   clear_tokens,
   use_locale,
 } from "./App.jsx";
@@ -12,7 +13,7 @@ import Icon from "./Icon.jsx";
 import Modal from "./Modal.jsx";
 import { t } from "./messages.js";
 
-const SOURCE_ENDPOINTS = ["patients", "procedure-types", "workers", "rooms"];
+const SOURCE_ENDPOINTS = ["patients", "procedure-types", "workers", "rooms", "resources"];
 
 function label_for(items, id, field = "name") {
   return items.find((item) => item.id === id)?.[field] ?? "";
@@ -26,6 +27,7 @@ export default function AppointmentsView() {
   const [appointments, setAppointments] = useState([]);
   const [status, setStatus] = useState(null);
   const [modal, setModal] = useState(null);
+  const [usage, setUsage] = useState(null);
 
   const base = `/clinic/locals/${encodeURIComponent(url_name)}`;
 
@@ -84,6 +86,41 @@ export default function AppointmentsView() {
     load_appointments();
   }
 
+  async function open_usage(appointment) {
+    try {
+      const response = await authenticated_get(`${base}/appointments/${appointment.id}/consumptions`, locale);
+      if (!response.ok) throw new Error("request failed");
+      const consumptions = await response.json();
+      setUsage({
+        appointment_id: appointment.id,
+        items: consumptions.filter((item) => item.status === "locked").map((item) => ({ ...item, used: String(item.units) })),
+      });
+    } catch {
+      setStatus({ kind: "error", text: t(locale, "status.load_failed") });
+    }
+  }
+
+  async function submit_usage(event) {
+    event.preventDefault();
+    try {
+      for (const item of usage.items) {
+        const response = await authenticated_post(
+          `${base}/appointments/${usage.appointment_id}/consumptions/${item.id}/use`,
+          locale, { units: Number(item.used) },
+        );
+        if (!response.ok) {
+          const error = await response.json();
+          setStatus({ kind: "error", text: t(locale, error.message_id ?? "status.generic_error") });
+          return;
+        }
+      }
+      setUsage(null);
+      setStatus(null);
+    } catch {
+      setStatus({ kind: "error", text: t(locale, "status.generic_error") });
+    }
+  }
+
   const time = (value) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 
   return (
@@ -122,6 +159,9 @@ export default function AppointmentsView() {
                   <a href="#" className="row-action" onClick={(event) => { event.preventDefault(); setModal({ mode: "edit", appointment }); }} aria-label={t(locale, "action.edit_appointment")} title={t(locale, "action.edit_appointment")}>
                     <Icon name="pencil" />
                   </a>
+                  <a href="#" className="row-action" onClick={(event) => { event.preventDefault(); open_usage(appointment); }} aria-label={t(locale, "action.register_consumption")} title={t(locale, "action.register_consumption")}>
+                    <Icon name="box-cross" />
+                  </a>
                   <a href="#" className="row-action" onClick={(event) => { event.preventDefault(); remove(appointment); }} aria-label={t(locale, "action.delete_appointment")} title={t(locale, "action.delete_appointment")}>
                     <Icon name="trash" />
                   </a>
@@ -141,6 +181,31 @@ export default function AppointmentsView() {
             on_saved={on_saved}
             on_status={setStatus}
           />
+        </Modal>
+      )}
+      {usage && (
+        <Modal locale={locale} title={t(locale, "action.register_consumption")} onClose={() => setUsage(null)}>
+          {usage.items.length === 0 ? (
+            <p className="empty-state">{t(locale, "placeholder.empty")}</p>
+          ) : (
+            <form className="create-form" onSubmit={submit_usage}>
+              {usage.items.map((item) => (
+                <label key={item.id} htmlFor={`used-${item.id}`}>
+                  <span>{label_for(sources.resources ?? [], item.resource_id)} ({item.units})</span>
+                  <input
+                    id={`used-${item.id}`} type="number" min="1" max={item.units}
+                    value={item.used}
+                    onChange={(event) => setUsage((current) => ({
+                      ...current,
+                      items: current.items.map((entry) => entry.id === item.id ? { ...entry, used: event.target.value } : entry),
+                    }))}
+                    required
+                  />
+                </label>
+              ))}
+              <button type="submit">{t(locale, "action.save_capabilities")}</button>
+            </form>
+          )}
         </Modal>
       )}
     </>

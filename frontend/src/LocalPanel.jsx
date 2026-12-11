@@ -44,6 +44,14 @@ export default function LocalPanel({ locale, local, expanded_by_default }) {
             <Icon name="calendar" />
             <span>{t(locale, "section.appointments")}</span>
           </button>
+          <button
+            type="button"
+            className="patients-button"
+            onClick={() => navigate(`${base}/resources`)}
+          >
+            <Icon name="rooms" />
+            <span>{t(locale, "section.resources")}</span>
+          </button>
         </div>
       )}
     </section>

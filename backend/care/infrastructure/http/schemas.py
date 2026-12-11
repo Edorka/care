@@ -120,29 +120,69 @@ class RoomCapabilitiesUpdate(BaseModel):
 
 
 class ResourceCreate(BaseModel):
-    barcode: str = Field(max_length=120)
+    gtin: str = Field(max_length=32)
+    lot: str = Field(max_length=40)
     category: str
-    package_info: dict
-    reception_date: date
+    production_date: date | None = None
     due_date: date | None = None
+    reception_date: date
+    max_units: int
+    unit: str
 
 
 class ResourceUpdate(BaseModel):
-    barcode: str = Field(max_length=120)
+    gtin: str = Field(max_length=32)
+    lot: str = Field(max_length=40)
     category: str
-    package_info: dict
-    reception_date: date
+    production_date: date | None = None
     due_date: date | None = None
+    reception_date: date
+    max_units: int
+    unit: str
 
 
 class ResourceOut(BaseModel):
     id: UUID
     local_id: UUID
-    barcode: str
+    gtin: str
+    lot: str
     category: str
-    package_info: dict
-    reception_date: date
+    production_date: date | None = None
     due_date: date | None = None
+    reception_date: date
+    max_units: int
+    units_left: int
+    unit: str
+
+
+class Gs1ScanIn(BaseModel):
+    raw: str
+
+
+class Gs1ScanOut(BaseModel):
+    gtin: str
+    lot: str
+    production_date: date | None = None
+    due_date: date | None = None
+
+
+class AllocationIn(BaseModel):
+    resource_id: UUID
+    units: int
+
+
+class ConsumptionOut(BaseModel):
+    id: UUID
+    appointment_id: UUID
+    resource_id: UUID
+    units: int
+    status: str
+    reserved_at: str
+    used_at: str | None = None
+
+
+class ConsumptionUseIn(BaseModel):
+    units: int
 
 
 class WorkerCreate(BaseModel):
@@ -203,6 +243,7 @@ class AppointmentCreate(BaseModel):
     room_id: UUID
     starts_at: datetime
     duration_minutes: int | None = None
+    allocations: list[AllocationIn] = []
 
 
 class AppointmentUpdate(BaseModel):
@@ -212,6 +253,7 @@ class AppointmentUpdate(BaseModel):
     room_id: UUID
     starts_at: datetime
     duration_minutes: int | None = None
+    allocations: list[AllocationIn] = []
 
 
 class AppointmentOut(BaseModel):

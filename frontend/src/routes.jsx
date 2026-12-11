@@ -7,6 +7,7 @@ import Login from "./Login.jsx";
 import AppointmentsView from "./AppointmentsView.jsx";
 import ManagementView from "./ManagementView.jsx";
 import RoomView from "./RoomView.jsx";
+import ResourcesView from "./ResourcesView.jsx";
 import Register from "./Register.jsx";
 
 export function has_session() {
@@ -62,6 +63,7 @@ export function AppRoutes() {
         <Route path="/clinic/:url_name/rooms" element={<ManagementView section="rooms" />} />
         <Route path="/clinic/:url_name/rooms/:room_id" element={<RoomView />} />
         <Route path="/clinic/:url_name/patients" element={<ManagementView section="patients" />} />
+        <Route path="/clinic/:url_name/resources" element={<ResourcesView />} />
         <Route path="/clinic/:url_name/appointments" element={<AppointmentsView />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

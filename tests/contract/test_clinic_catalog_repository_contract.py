@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 
 from care.domain.clinic import Clinic, ClinicLocal
 from care.domain.clinic_catalog import (
-    BarcodeExists,
+    BatchExists,
     ClinicalRecordNumberExists,
     Patient,
     PatientNotFound,
@@ -73,7 +73,7 @@ def make_room(local_id):
 
 
 def make_resource(local_id):
-    return Resource.register(local_id, "BC1", "consumable", {"lot": "L1"}, date(2026, 1, 1))
+    return Resource.register(local_id, "03453120000011", "L1", "consumable", None, None, date(2026, 1, 1), 20, "pills")
 
 
 def make_worker(local_id):
@@ -123,12 +123,13 @@ def test_room_code_is_unique_per_local(repos, two_locals):
     repositories["rooms"].add(Room.register(second, "R1", "Box 3"))
 
 
-def test_barcode_is_unique_globally(repos, two_locals):
+def test_batch_is_unique_per_local(repos, two_locals):
     repositories, _ = repos
     first, second = two_locals
     repositories["resources"].add(make_resource(first))
-    with pytest.raises(BarcodeExists):
-        repositories["resources"].add(make_resource(second))
+    with pytest.raises(BatchExists):
+        repositories["resources"].add(make_resource(first))
+    repositories["resources"].add(make_resource(second))
 
 
 def test_deleting_local_cascades_to_all_catalogue_rows(session_factory, two_locals):

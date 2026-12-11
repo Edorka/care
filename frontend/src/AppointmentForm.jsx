@@ -46,11 +46,11 @@ function date_part(value) {
 }
 
 function overlaps(start, duration_minutes, other, other_duration) {
-  const a = new Date(start).getTime();
-  const b = a + duration_minutes * 60000;
-  const c = new Date(other).getTime();
-  const d = c + other_duration * 60000;
-  return a < d && c < b;
+  const start_time = new Date(start).getTime();
+  const start_end = start_time + duration_minutes * 60000;
+  const other_time = new Date(other).getTime();
+  const other_end = other_time + other_duration * 60000;
+  return start_time < other_end && other_time < start_end;
 }
 
 export default function AppointmentForm({ locale, url_name, sources = {}, initial = null, on_saved, on_status }) {
@@ -59,6 +59,7 @@ export default function AppointmentForm({ locale, url_name, sources = {}, initia
   const [busy_rooms, setBusyRooms] = useState([]);
   const [pending, setPending] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [allocations, setAllocations] = useState({});
 
   const procedures = sources["procedure-types"] ?? [];
   const rooms = sources.rooms ?? [];
@@ -141,7 +142,10 @@ export default function AppointmentForm({ locale, url_name, sources = {}, initia
     event.preventDefault();
     setSubmitting(true);
     on_status(null);
-    const body = { ...fields, starts_at: new Date(fields.starts_at).toISOString() };
+    const selected_allocations = Object.entries(allocations)
+      .filter(([, units]) => Number(units) > 0)
+      .map(([resource_id, units]) => ({ resource_id, units: Number(units) }));
+    const body = { ...fields, starts_at: new Date(fields.starts_at).toISOString(), allocations: selected_allocations };
     const base = `/clinic/locals/${encodeURIComponent(url_name)}/appointments`;
     const path = initial ? `${base}/${initial.id}` : base;
     const request = initial ? authenticated_patch(path, locale, body) : authenticated_post(path, locale, body);
@@ -158,7 +162,10 @@ export default function AppointmentForm({ locale, url_name, sources = {}, initia
         return;
       }
       const saved = await response.json();
-      if (!initial) setFields(initial_state(sources, null));
+      if (!initial) {
+        setFields(initial_state(sources, null));
+        setAllocations({});
+      }
       on_saved?.(saved);
       on_status({ kind: "success", content: t(locale, "status.created") });
     } catch {
@@ -228,6 +235,22 @@ export default function AppointmentForm({ locale, url_name, sources = {}, initia
           })}
         </div>
       </fieldset>
+      {(sources.resources ?? []).length > 0 && (
+        <fieldset className="resource-picker">
+          <legend>{t(locale, "field.resources")}</legend>
+          {(sources.resources ?? []).map((resource) => (
+            <label key={resource.id} className="resource-option">
+              <input
+                type="number" min="0" max={resource.units_left}
+                value={allocations[resource.id] ?? ""}
+                placeholder="0"
+                onChange={(event) => setAllocations((current) => ({ ...current, [resource.id]: event.target.value }))}
+              />
+              <span>{resource.lot} — {resource.units_left} {t(locale, `unit.${resource.unit}`)}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       <button type="submit" disabled={submitting || !ready}>{t(locale, initial ? "action.edit_appointment" : "action.create_appointment")}</button>
     </form>
   );

@@ -13,19 +13,25 @@ def catalogue_urls(client):
     return f"/clinic/locals/{client.url_name}"
 
 
+def make_resource_payload(gtin="03453120000011", lot="L1", category="consumable", production=None, due="2027-01-01", max_units=20, unit="pills"):
+    return {
+        "gtin": gtin, "lot": lot, "category": category,
+        "production_date": production, "due_date": due,
+        "reception_date": "2026-01-01", "max_units": max_units, "unit": unit,
+    }
+
+
 def test_all_entities_roundtrip(client):
     base = catalogue_urls(client)
     room = client.post(f"{base}/rooms", json={"code": "R1", "name": "Box 1"})
     assert room.status_code == 201 and room.json()["code"] == "R1" and room.json()["active"] is True
 
-    resource = client.post(f"{base}/resources", json={
-        "barcode": "BC-1", "category": "consumable",
-        "package_info": {"name": "Gauze", "lot": "L1", "supplier": "Acme", "contents": ["10 units"]},
-        "reception_date": "2026-01-01", "due_date": "2027-01-01",
-    })
+    resource = client.post(f"{base}/resources", json=make_resource_payload())
     assert resource.status_code == 201
-    assert resource.json()["package_info"]["supplier"] == "Acme"
+    assert resource.json()["lot"] == "L1"
     assert resource.json()["due_date"] == "2027-01-01"
+    assert resource.json()["max_units"] == 20 and resource.json()["units_left"] == 20
+    assert resource.json()["unit"] == "pills"
 
     worker = client.post(f"{base}/workers", json={"name": "Ana", "specialty": "dentist"})
     assert worker.status_code == 201 and worker.json()["specialty"] == "dentist" and worker.json()["user_id"] is None
@@ -77,8 +83,8 @@ def test_duplicate_keys_return_translated_conflicts(client):
     base = catalogue_urls(client)
     client.post(f"{base}/rooms", json={"code": "R1", "name": "Box 1"})
     assert client.post(f"{base}/rooms", json={"code": "R1", "name": "Box 2"}).json()["message_id"] == "room_code_exists"
-    client.post(f"{base}/resources", json={"barcode": "BC-1", "category": "consumable", "package_info": {}, "reception_date": "2026-01-01"})
-    assert client.post(f"{base}/resources", json={"barcode": "BC-1", "category": "consumable", "package_info": {}, "reception_date": "2026-01-01"}).json()["message_id"] == "barcode_exists"
+    client.post(f"{base}/resources", json=make_resource_payload())
+    assert client.post(f"{base}/resources", json=make_resource_payload()).json()["message_id"] == "batch_exists"
     client.post(f"{base}/patients", json={"clinical_record_number": "HC-1"})
     assert client.post(f"{base}/patients", json={"clinical_record_number": "HC-1"}).json()["message_id"] == "clinical_record_number_exists"
     client.post(f"{base}/procedure-types", json={"code": "P1", "name": "Cleaning", "duration_minutes": 30})
@@ -87,8 +93,8 @@ def test_duplicate_keys_return_translated_conflicts(client):
 
 def test_invalid_domain_values_return_translated_errors(client):
     base = catalogue_urls(client)
-    assert client.post(f"{base}/resources", json={"barcode": "BC-1", "category": "consumable", "package_info": {}, "reception_date": "2026-02-01", "due_date": "2026-01-01"}).json()["message_id"] == "invalid_resource_dates"
-    assert client.post(f"{base}/resources", json={"barcode": "BC-1", "category": "unknown", "package_info": {}, "reception_date": "2026-01-01"}).json()["message_id"] == "invalid_resource_category"
+    assert client.post(f"{base}/resources", json=make_resource_payload(production="2026-02-01", due="2026-01-01")).json()["message_id"] == "invalid_resource_dates"
+    assert client.post(f"{base}/resources", json=make_resource_payload(category="unknown")).json()["message_id"] == "invalid_resource_category"
     assert client.post(f"{base}/workers", json={"name": "Ana", "specialty": "surgeon"}).json()["message_id"] == "invalid_specialty"
     assert client.post(f"{base}/procedure-types", json={"code": "P1", "name": "Cleaning", "duration_minutes": 0}).json()["message_id"] == "invalid_duration"
     assert client.post(f"{base}/patients", json={"clinical_record_number": "   "}).json()["message_id"] == "invalid_clinical_record_number"
@@ -96,7 +102,7 @@ def test_invalid_domain_values_return_translated_errors(client):
 
 def test_resource_without_due_date_and_empty_requirements(client):
     base = catalogue_urls(client)
-    resource = client.post(f"{base}/resources", json={"barcode": "BC-1", "category": "material", "package_info": {"lot": "L1"}, "reception_date": "2026-01-01"})
+    resource = client.post(f"{base}/resources", json=make_resource_payload(category="material", due=None))
     assert resource.json()["due_date"] is None
     procedure = client.post(f"{base}/procedure-types", json={"code": "P1", "name": "Cleaning", "duration_minutes": 15})
     assert procedure.json()["required_specialties"] == []
@@ -111,12 +117,14 @@ def test_worker_accepts_optional_user_id(client):
     assert worker.json()["user_id"] == user_id
 
 
-def test_appointments_exist_but_scan_and_availability_are_still_absent(client):
-    catalogue_urls(client)
-    paths = client.get("/openapi.json").json()["paths"]
-    appointment_paths = [path for path in paths if "appointment" in path]
-    assert appointment_paths
-    assert not any("scan" in path or "availability" in path for path in paths)
+def test_scan_endpoint_prefills_batch_fields(client):
+    base = catalogue_urls(client)
+    scanned = client.post(f"{base}/resources/scan", json={"raw": "]d201034531200000111719112510ABCD1234"})
+    assert scanned.status_code == 200
+    assert scanned.json()["gtin"] == "03453120000011"
+    assert scanned.json()["due_date"] == "2019-11-25"
+    assert scanned.json()["lot"] == "ABCD1234"
+    assert client.post(f"{base}/resources/scan", json={"raw": "bad"}).json()["message_id"] == "invalid_gs1"
 
 
 def test_mutations_require_owner_and_reads_accept_worker(client):

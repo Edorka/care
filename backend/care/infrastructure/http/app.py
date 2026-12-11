@@ -16,6 +16,11 @@ from care.application.appointment_use_cases import (
     list_appointments,
     update_appointment,
 )
+from care.application.catalog_use_cases import (
+    list_consumptions,
+    parse_scan,
+    register_consumption,
+)
 from care.application.login_use_cases import login, refresh
 from care.application.ports import Principal, TokenService
 from care.application.registration_use_cases import register_clinic
@@ -34,15 +39,18 @@ from care.domain.clinic import (
     LocalNotFound,
 )
 from care.domain.clinic_catalog import (
-    BarcodeExists,
+    BatchExists,
     ClinicalRecordNumberExists,
+    ConsumptionAlreadyUsed,
     EmptyCode,
+    InsufficientUnits,
     InvalidClinicalRecordNumber,
     InvalidDuration,
-    InvalidPackageInfo,
+    InvalidGs1,
     InvalidResourceCategory,
     InvalidResourceDates,
     InvalidSpecialty,
+    InvalidUnits,
     PatientNotFound,
     ProcedureCodeExists,
     ProcedureNotFound,
@@ -70,6 +78,10 @@ from care.infrastructure.http.schemas import (
     ClinicOut,
     ClinicRegister,
     ClinicUpdate,
+    ConsumptionOut,
+    ConsumptionUseIn,
+    Gs1ScanIn,
+    Gs1ScanOut,
     LocalCreate,
     LocalOut,
     LocalUpdate,
@@ -98,6 +110,7 @@ from care.infrastructure.http.schemas import (
 from care.infrastructure.persistence.clinic_catalog_repository_sql import (
     SqlAppointmentRepository,
     SqlAuditEventRepository,
+    SqlConsumptionRepository,
     SqlPatientRepository,
     SqlProcedureTypeRepository,
     SqlResourceRepository,
@@ -139,12 +152,15 @@ ERROR_MESSAGE_IDS: dict[type[Exception], tuple[int, str]] = {
     ClinicalRecordNumberExists: (status.HTTP_409_CONFLICT, "clinical_record_number_exists"),
     RoomCodeExists: (status.HTTP_409_CONFLICT, "room_code_exists"),
     ProcedureCodeExists: (status.HTTP_409_CONFLICT, "procedure_code_exists"),
-    BarcodeExists: (status.HTTP_409_CONFLICT, "barcode_exists"),
+    BatchExists: (status.HTTP_409_CONFLICT, "batch_exists"),
+    InsufficientUnits: (status.HTTP_409_CONFLICT, "insufficient_units"),
+    ConsumptionAlreadyUsed: (status.HTTP_409_CONFLICT, "consumption_already_used"),
+    InvalidGs1: (status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_gs1"),
+    InvalidUnits: (status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_units"),
     InvalidResourceDates: (status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_resource_dates"),
     InvalidResourceCategory: (status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_resource_category"),
     InvalidSpecialty: (status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_specialty"),
     InvalidDuration: (status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_duration"),
-    InvalidPackageInfo: (status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_package_info"),
     EmptyCode: (status.HTTP_422_UNPROCESSABLE_CONTENT, "empty_code"),
     AppointmentNotFound: (status.HTTP_404_NOT_FOUND, "appointment_not_found"),
     AppointmentConflict: (status.HTTP_409_CONFLICT, "appointment_conflict"),
@@ -236,11 +252,26 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
         return ResourceOut(
             id=resource.id,
             local_id=resource.local_id,
-            barcode=resource.barcode,
+            gtin=resource.gtin,
+            lot=resource.lot,
             category=resource.category.value,
-            package_info=resource.package_info,
-            reception_date=resource.reception_date,
+            production_date=resource.production_date,
             due_date=resource.due_date,
+            reception_date=resource.reception_date,
+            max_units=resource.max_units,
+            units_left=resource.units_left,
+            unit=resource.unit.value,
+        )
+
+    def consumption_out(consumption) -> ConsumptionOut:
+        return ConsumptionOut(
+            id=consumption.id,
+            appointment_id=consumption.appointment_id,
+            resource_id=consumption.resource_id,
+            units=consumption.units,
+            status=consumption.status.value,
+            reserved_at=consumption.reserved_at.isoformat(),
+            used_at=None if consumption.used_at is None else consumption.used_at.isoformat(),
         )
 
     def worker_out(worker) -> WorkerOut:
@@ -416,30 +447,44 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
         )
         return RoomCapabilitiesOut(procedure_type_ids=[item.procedure_type_id for item in capabilities])
 
+    @app.post("/clinic/locals/{url_name}/resources/scan", response_model=Gs1ScanOut)
+    def scan_resource(url_name: str, payload: Gs1ScanIn, session: Session = session_dependency, principal: Principal = authenticated) -> Gs1ScanOut:
+        resolve_local(url_name, session, principal)
+        parsed = parse_scan(payload.raw)
+        return Gs1ScanOut(gtin=parsed.gtin, lot=parsed.lot, production_date=parsed.production_date, due_date=parsed.due_date)
+
     @app.post("/clinic/locals/{url_name}/resources", response_model=ResourceOut, status_code=status.HTTP_201_CREATED, dependencies=[owner])
     def add_resource(url_name: str, payload: ResourceCreate, session: Session = session_dependency, principal: Principal = authenticated) -> ResourceOut:
         local_id = resolve_local(url_name, session, principal).id
-        return resource_out(catalog.add_resource(SqlResourceRepository(session), local_id, payload.barcode, payload.category, payload.package_info, payload.reception_date, payload.due_date))
+        return resource_out(catalog.add_resource(
+            SqlResourceRepository(session), SqlAuditEventRepository(session), principal.user_id, local_id,
+            payload.gtin, payload.lot, payload.category, payload.production_date, payload.due_date,
+            payload.reception_date, payload.max_units, payload.unit,
+        ))
 
     @app.get("/clinic/locals/{url_name}/resources", response_model=list[ResourceOut])
     def list_resources(url_name: str, session: Session = session_dependency, principal: Principal = authenticated) -> list[ResourceOut]:
         local_id = resolve_local(url_name, session, principal).id
-        return [resource_out(resource) for resource in catalog.list_resources(SqlResourceRepository(session), local_id)]
+        return [resource_out(resource) for resource in catalog.list_resources(SqlResourceRepository(session), SqlAuditEventRepository(session), principal.user_id, local_id)]
 
     @app.get("/clinic/locals/{url_name}/resources/{resource_id}", response_model=ResourceOut)
     def get_resource(url_name: str, resource_id: UUID, session: Session = session_dependency, principal: Principal = authenticated) -> ResourceOut:
         local_id = resolve_local(url_name, session, principal).id
-        return resource_out(catalog.get_resource(SqlResourceRepository(session), local_id, resource_id))
+        return resource_out(catalog.get_resource(SqlResourceRepository(session), SqlAuditEventRepository(session), principal.user_id, local_id, resource_id))
 
     @app.patch("/clinic/locals/{url_name}/resources/{resource_id}", response_model=ResourceOut, dependencies=[owner])
     def update_resource(url_name: str, resource_id: UUID, payload: ResourceUpdate, session: Session = session_dependency, principal: Principal = authenticated) -> ResourceOut:
         local_id = resolve_local(url_name, session, principal).id
-        return resource_out(catalog.update_resource(SqlResourceRepository(session), local_id, resource_id, payload.barcode, payload.category, payload.package_info, payload.reception_date, payload.due_date))
+        return resource_out(catalog.update_resource(
+            SqlResourceRepository(session), SqlAuditEventRepository(session), principal.user_id, local_id, resource_id,
+            payload.gtin, payload.lot, payload.category, payload.production_date, payload.due_date,
+            payload.reception_date, payload.max_units, payload.unit,
+        ))
 
     @app.delete("/clinic/locals/{url_name}/resources/{resource_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[owner])
     def delete_resource(url_name: str, resource_id: UUID, session: Session = session_dependency, principal: Principal = authenticated) -> Response:
         local_id = resolve_local(url_name, session, principal).id
-        catalog.delete_resource(SqlResourceRepository(session), local_id, resource_id)
+        catalog.delete_resource(SqlResourceRepository(session), SqlAuditEventRepository(session), principal.user_id, local_id, resource_id)
         return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     @app.post("/clinic/locals/{url_name}/workers", response_model=WorkerOut, status_code=status.HTTP_201_CREATED, dependencies=[owner])
@@ -502,6 +547,8 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
             SqlWorkerRepository(session), SqlRoomRepository(session), SqlAuditEventRepository(session),
             principal.user_id, local_id, payload.patient_id, payload.procedure_type_id,
             payload.worker_id, payload.room_id, payload.starts_at, payload.duration_minutes,
+            SqlResourceRepository(session), SqlConsumptionRepository(session),
+            [item.model_dump() for item in payload.allocations],
         ))
 
     @app.get("/clinic/locals/{url_name}/appointments", response_model=list[AppointmentOut])
@@ -526,6 +573,8 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
             SqlWorkerRepository(session), SqlRoomRepository(session), SqlAuditEventRepository(session),
             principal.user_id, local_id, appointment_id, payload.patient_id, payload.procedure_type_id,
             payload.worker_id, payload.room_id, payload.starts_at, payload.duration_minutes,
+            SqlResourceRepository(session), SqlConsumptionRepository(session),
+            [item.model_dump() for item in payload.allocations],
         ))
 
     @app.delete("/clinic/locals/{url_name}/appointments/{appointment_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[owner])
@@ -533,8 +582,23 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
         local_id = resolve_local(url_name, session, principal).id
         delete_appointment(
             SqlAppointmentRepository(session), SqlAuditEventRepository(session), principal.user_id, local_id, appointment_id,
+            SqlResourceRepository(session), SqlConsumptionRepository(session),
         )
         return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+    @app.get("/clinic/locals/{url_name}/appointments/{appointment_id}/consumptions", response_model=list[ConsumptionOut])
+    def list_consumptions_route(url_name: str, appointment_id: UUID, session: Session = session_dependency, principal: Principal = authenticated) -> list[ConsumptionOut]:
+        local_id = resolve_local(url_name, session, principal).id
+        get_appointment(SqlAppointmentRepository(session), SqlAuditEventRepository(session), principal.user_id, local_id, appointment_id)
+        return [consumption_out(item) for item in list_consumptions(SqlConsumptionRepository(session), appointment_id)]
+
+    @app.post("/clinic/locals/{url_name}/appointments/{appointment_id}/consumptions/{consumption_id}/use", response_model=ConsumptionOut, dependencies=[owner])
+    def use_consumption(url_name: str, appointment_id: UUID, consumption_id: UUID, payload: ConsumptionUseIn, session: Session = session_dependency, principal: Principal = authenticated) -> ConsumptionOut:
+        local_id = resolve_local(url_name, session, principal).id
+        return consumption_out(register_consumption(
+            SqlConsumptionRepository(session), SqlResourceRepository(session), SqlAuditEventRepository(session),
+            principal.user_id, local_id, appointment_id, consumption_id, payload.units,
+        ))
 
     return app
 

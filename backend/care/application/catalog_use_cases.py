@@ -1,9 +1,22 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from uuid import UUID
 
 from care.application.ports import AuditEvent, AuditEventRepository
-from care.domain.clinic_catalog import Patient, ProcedureType, Resource, Room, RoomCapability, Worker, ensure_code
+from care.domain.clinic_catalog import (
+    InvalidUnits,
+    Patient,
+    ProcedureType,
+    Resource,
+    Room,
+    RoomCapability,
+    Worker,
+    ensure_code,
+    ensure_dates,
+    ensure_resource_category,
+    ensure_unit,
+)
 from care.domain.clinic_catalog_repository import (
+    ConsumptionRepository,
     PatientRepository,
     ProcedureTypeRepository,
     ResourceRepository,
@@ -11,6 +24,8 @@ from care.domain.clinic_catalog_repository import (
     RoomRepository,
     WorkerRepository,
 )
+from care.domain.consumption import Consumption
+from care.domain.gs1 import Gs1Fields, parse_gs1
 
 
 def emit_audit(events: AuditEventRepository, actor_id: UUID, action: str, entity_id: UUID, entity_type: str = "patient") -> None:
@@ -98,29 +113,103 @@ def replace_room_capabilities(
     return capabilities.replace_for_room(local_id, room_id, procedure_type_ids)
 
 
-def add_resource(resources: ResourceRepository, local_id: UUID, barcode: str, category: str, package_info: dict, reception_date, due_date) -> Resource:
-    resource = Resource.register(local_id, barcode, category, package_info, reception_date, due_date)
+def parse_scan(raw: str) -> Gs1Fields:
+    return parse_gs1(raw)
+
+
+def add_resource(
+    resources: ResourceRepository,
+    events: AuditEventRepository,
+    actor_id: UUID,
+    local_id: UUID,
+    gtin: str,
+    lot: str,
+    category: str,
+    production_date: date | None,
+    due_date: date | None,
+    reception_date: date,
+    max_units: int,
+    unit: str,
+) -> Resource:
+    resource = Resource.register(local_id, gtin, lot, category, production_date, due_date, reception_date, max_units, unit)
     resources.add(resource)
+    emit_audit(events, actor_id, "create", resource.id, "resource")
     return resource
 
 
-def list_resources(resources: ResourceRepository, local_id: UUID) -> list[Resource]:
-    return resources.list_for_local(local_id)
+def list_resources(resources: ResourceRepository, events: AuditEventRepository, actor_id: UUID, local_id: UUID) -> list[Resource]:
+    found = resources.list_for_local(local_id)
+    for resource in found:
+        emit_audit(events, actor_id, "read", resource.id, "resource")
+    return found
 
 
-def get_resource(resources: ResourceRepository, local_id: UUID, resource_id: UUID) -> Resource:
-    return resources.get(local_id, resource_id)
+def get_resource(resources: ResourceRepository, events: AuditEventRepository, actor_id: UUID, local_id: UUID, resource_id: UUID) -> Resource:
+    resource = resources.get(local_id, resource_id)
+    emit_audit(events, actor_id, "read", resource.id, "resource")
+    return resource
 
 
-def update_resource(resources: ResourceRepository, local_id: UUID, resource_id: UUID, barcode: str, category: str, package_info: dict, reception_date, due_date) -> Resource:
-    resource = Resource.register(local_id, barcode, category, package_info, reception_date, due_date)
-    resource.id = resource_id
+def update_resource(
+    resources: ResourceRepository,
+    events: AuditEventRepository,
+    actor_id: UUID,
+    local_id: UUID,
+    resource_id: UUID,
+    gtin: str,
+    lot: str,
+    category: str,
+    production_date: date | None,
+    due_date: date | None,
+    reception_date: date,
+    max_units: int,
+    unit: str,
+) -> Resource:
+    if max_units <= 0:
+        raise InvalidUnits()
+    resource = resources.get(local_id, resource_id)
+    resource.gtin = ensure_code(gtin)
+    resource.lot = ensure_code(lot)
+    resource.category = ensure_resource_category(category)
+    resource.production_date = production_date
+    resource.due_date = ensure_dates(production_date, due_date)
+    resource.reception_date = reception_date
+    resource.max_units = max_units
+    resource.units_left = min(resource.units_left, max_units)
+    resource.unit = ensure_unit(unit)
     resources.save(resource)
+    emit_audit(events, actor_id, "update", resource.id, "resource")
     return resource
 
 
-def delete_resource(resources: ResourceRepository, local_id: UUID, resource_id: UUID) -> None:
+def delete_resource(resources: ResourceRepository, events: AuditEventRepository, actor_id: UUID, local_id: UUID, resource_id: UUID) -> None:
     resources.delete(local_id, resource_id)
+    emit_audit(events, actor_id, "delete", resource_id, "resource")
+
+
+def list_consumptions(consumptions: ConsumptionRepository, appointment_id: UUID) -> list[Consumption]:
+    return consumptions.list_for_appointment(appointment_id)
+
+
+def register_consumption(
+    consumptions: ConsumptionRepository,
+    resources: ResourceRepository,
+    events: AuditEventRepository,
+    actor_id: UUID,
+    local_id: UUID,
+    appointment_id: UUID,
+    consumption_id: UUID,
+    units: int,
+) -> Consumption:
+    consumption = consumptions.get(appointment_id, consumption_id)
+    released = consumption.mark_used(units)
+    resource = resources.get(local_id, consumption.resource_id)
+    if released:
+        resource.release(released)
+        resources.save(resource)
+    consumptions.save(consumption)
+    emit_audit(events, actor_id, "update", consumption.id, "consumption")
+    return consumption
 
 
 def add_worker(workers: WorkerRepository, local_id: UUID, name: str, specialty: str, user_id: UUID | None = None) -> Worker:

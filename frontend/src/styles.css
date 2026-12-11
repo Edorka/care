@@ -709,3 +709,58 @@ main.wide {
   color: var(--color-primary);
   cursor: pointer;
 }
+
+.receive-resource {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.scanner video {
+  width: 100%;
+  max-width: 24rem;
+  margin: 0.5rem 0;
+  border-radius: 0.35rem;
+}
+
+.resources-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.resources-table th,
+.resources-table td {
+  padding: 0.5rem 0.4rem;
+  border: 1px solid #e4e6e8;
+  text-align: left;
+}
+
+.resources-table th {
+  background: color-mix(in srgb, var(--color-primary) 10%, #fff);
+}
+
+.resource-picker {
+  border: solid 1px var(--color-primary);
+  border-radius: 0.5em;
+  padding: 0.5em;
+  margin: 0 0 1rem;
+}
+
+.resource-picker legend {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.resource-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.9rem;
+}
+
+.resource-option input {
+  width: 4rem;
+}

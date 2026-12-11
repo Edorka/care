@@ -4,13 +4,17 @@ from uuid import UUID
 from care.application.catalog_use_cases import emit_audit
 from care.application.ports import AuditEventRepository
 from care.domain.appointment import Appointment, AppointmentConflict
+from care.domain.clinic_catalog import InsufficientUnits
 from care.domain.clinic_catalog_repository import (
     AppointmentRepository,
+    ConsumptionRepository,
     PatientRepository,
     ProcedureTypeRepository,
+    ResourceRepository,
     RoomRepository,
     WorkerRepository,
 )
+from care.domain.consumption import Consumption
 
 
 def _build_appointment(
@@ -42,6 +46,35 @@ def _build_appointment(
     return appointment
 
 
+def _lock_allocations(
+    resources: ResourceRepository,
+    consumptions: ConsumptionRepository,
+    local_id: UUID,
+    appointment_id: UUID,
+    allocations: list[dict],
+) -> None:
+    for allocation in allocations:
+        resource_id = allocation["resource_id"]
+        units = allocation["units"]
+        if not resources.reserve(local_id, resource_id, units):
+            raise InsufficientUnits()
+        consumptions.add(Consumption.register(appointment_id, resource_id, units))
+
+
+def _release_allocations(
+    resources: ResourceRepository,
+    consumptions: ConsumptionRepository,
+    local_id: UUID,
+    appointment_id: UUID,
+) -> None:
+    for consumption in consumptions.list_for_appointment(appointment_id):
+        if consumption.status.value == "locked":
+            resource = resources.get(local_id, consumption.resource_id)
+            resource.release(consumption.units)
+            resources.save(resource)
+            consumptions.delete(consumption)
+
+
 def add_appointment(
     appointments: AppointmentRepository,
     patients: PatientRepository,
@@ -57,12 +90,17 @@ def add_appointment(
     room_id: UUID,
     starts_at: datetime,
     duration_minutes: int | None = None,
+    resources: ResourceRepository | None = None,
+    consumptions: ConsumptionRepository | None = None,
+    allocations: list[dict] | None = None,
 ) -> Appointment:
     appointment = _build_appointment(
         appointments, patients, procedures, workers, rooms, local_id,
         patient_id, procedure_type_id, worker_id, room_id, starts_at, duration_minutes,
     )
     appointments.add(appointment)
+    if resources and consumptions and allocations:
+        _lock_allocations(resources, consumptions, local_id, appointment.id, allocations)
     emit_audit(events, actor_id, "create", appointment.id, "appointment")
     return appointment
 
@@ -83,6 +121,9 @@ def update_appointment(
     room_id: UUID,
     starts_at: datetime,
     duration_minutes: int | None = None,
+    resources: ResourceRepository | None = None,
+    consumptions: ConsumptionRepository | None = None,
+    allocations: list[dict] | None = None,
 ) -> Appointment:
     current = appointments.get(local_id, appointment_id)
     updated = _build_appointment(
@@ -92,6 +133,9 @@ def update_appointment(
     )
     updated.id = current.id
     updated.local_id = current.local_id
+    if resources and consumptions and allocations is not None:
+        _release_allocations(resources, consumptions, local_id, appointment_id)
+        _lock_allocations(resources, consumptions, local_id, appointment_id, allocations)
     appointments.save(updated)
     emit_audit(events, actor_id, "update", updated.id, "appointment")
     return updated
@@ -128,6 +172,10 @@ def delete_appointment(
     actor_id: UUID,
     local_id: UUID,
     appointment_id: UUID,
+    resources: ResourceRepository | None = None,
+    consumptions: ConsumptionRepository | None = None,
 ) -> None:
+    if resources and consumptions:
+        _release_allocations(resources, consumptions, local_id, appointment_id)
     appointments.delete(local_id, appointment_id)
     emit_audit(events, actor_id, "delete", appointment_id, "appointment")

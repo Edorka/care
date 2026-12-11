@@ -2,14 +2,14 @@ from datetime import date
 from typing import Callable
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from care.application.ports import AuditEvent
 from care.domain.appointment import AppointmentNotFound
 from care.domain.clinic_catalog import (
-    BarcodeExists,
+    BatchExists,
     ClinicalRecordNumberExists,
     Patient,
     PatientNotFound,
@@ -25,9 +25,11 @@ from care.domain.clinic_catalog import (
     Worker,
     WorkerNotFound,
 )
+from care.domain.consumption import Consumption
 from care.infrastructure.persistence.models import (
     AppointmentModel,
     AuditEventModel,
+    ConsumptionModel,
     PatientModel,
     RoomCapabilityModel,
     ProcedureTypeModel,
@@ -38,6 +40,8 @@ from care.infrastructure.persistence.models import (
     appointment_to_model,
     audit_event_to_model,
     codes_to_string,
+    consumption_to_domain,
+    consumption_to_model,
     patient_to_domain,
     patient_to_model,
     procedure_to_domain,
@@ -170,16 +174,75 @@ class SqlRoomCapabilityRepository:
 class SqlResourceRepository(SqlLocalScopedRepository):
     model = ResourceModel
     not_found = ResourceNotFound
-    conflict = BarcodeExists
+    conflict = BatchExists
     to_model = staticmethod(resource_to_model)
     to_domain = staticmethod(resource_to_domain)
-    order_by = "barcode"
+    order_by = "lot"
 
     @staticmethod
     def assign(model, resource: Resource) -> None:
-        model.barcode = resource.barcode
+        model.gtin = resource.gtin
+        model.lot = resource.lot
         model.category = resource.category.value
+        model.production_date = None if resource.production_date is None else resource.production_date.isoformat()
         model.due_date = None if resource.due_date is None else resource.due_date.isoformat()
+        model.max_units = resource.max_units
+        model.units_left = resource.units_left
+        model.unit = resource.unit.value
+
+    def reserve(self, local_id: UUID, resource_id: UUID, units: int) -> bool:
+        result = self.session.execute(
+            update(ResourceModel)
+            .where(
+                ResourceModel.id == str(resource_id),
+                ResourceModel.local_id == str(local_id),
+                ResourceModel.units_left >= units,
+            )
+            .values(units_left=ResourceModel.units_left - units)
+        )
+        if result.rowcount == 0:
+            self.session.rollback()
+            return False
+        self.session.commit()
+        return True
+
+
+class SqlConsumptionRepository:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def add(self, consumption: Consumption) -> None:
+        self.session.add(consumption_to_model(consumption))
+        self.session.commit()
+
+    def get(self, appointment_id: UUID, consumption_id: UUID) -> Consumption:
+        model = self.session.get(ConsumptionModel, str(consumption_id))
+        if model is None or model.appointment_id != str(appointment_id):
+            raise ResourceNotFound(str(consumption_id))
+        return consumption_to_domain(model)
+
+    def list_for_appointment(self, appointment_id: UUID) -> list[Consumption]:
+        query = (
+            select(ConsumptionModel)
+            .where(ConsumptionModel.appointment_id == str(appointment_id))
+            .order_by(ConsumptionModel.id)
+        )
+        return [consumption_to_domain(model) for model in self.session.scalars(query).all()]
+
+    def save(self, consumption: Consumption) -> None:
+        model = self.session.get(ConsumptionModel, str(consumption.id))
+        if model is None:
+            raise ResourceNotFound(str(consumption.id))
+        model.units = consumption.units
+        model.status = consumption.status.value
+        model.used_at = timestamp_to_string(consumption.used_at)
+        self.session.commit()
+
+    def delete(self, consumption: Consumption) -> None:
+        model = self.session.get(ConsumptionModel, str(consumption.id))
+        if model is not None:
+            self.session.delete(model)
+            self.session.commit()
 
 
 class SqlWorkerRepository(SqlLocalScopedRepository):

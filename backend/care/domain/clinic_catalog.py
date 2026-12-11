@@ -1,4 +1,3 @@
-import json
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from enum import StrEnum
@@ -12,6 +11,14 @@ class ResourceCategory(StrEnum):
     INSTRUMENT = "instrument"
     EQUIPMENT = "equipment"
     MATERIAL = "material"
+    MEDICAMENT = "medicament"
+
+
+class Unit(StrEnum):
+    ML = "ml"
+    LITER = "l"
+    PILLS = "pills"
+    UNIT = "unit"
 
 
 class WorkerSpecialty(StrEnum):
@@ -61,6 +68,10 @@ class BarcodeExists(Exception):
     pass
 
 
+class BatchExists(Exception):
+    pass
+
+
 class InvalidResourceDates(ValueError):
     pass
 
@@ -78,6 +89,22 @@ class InvalidDuration(ValueError):
 
 
 class InvalidPackageInfo(ValueError):
+    pass
+
+
+class InvalidGs1(ValueError):
+    pass
+
+
+class InvalidUnits(ValueError):
+    pass
+
+
+class InsufficientUnits(Exception):
+    pass
+
+
+class ConsumptionAlreadyUsed(Exception):
     pass
 
 
@@ -99,16 +126,17 @@ def ensure_clinical_record_number(value: str) -> str:
         raise InvalidClinicalRecordNumber() from None
 
 
-def ensure_package_info(value: dict) -> dict:
-    if not isinstance(value, dict):
-        raise InvalidPackageInfo()
-    return json.loads(json.dumps(value, ensure_ascii=False))
-
-
-def ensure_dates(reception_date: date, due_date: date | None) -> date | None:
-    if due_date is not None and due_date < reception_date:
+def ensure_dates(production_date: date | None, due_date: date | None) -> date | None:
+    if due_date is not None and production_date is not None and due_date < production_date:
         raise InvalidResourceDates()
     return due_date
+
+
+def ensure_unit(value: str) -> Unit:
+    try:
+        return Unit(value)
+    except ValueError:
+        raise InvalidUnits() from None
 
 
 def ensure_resource_category(value: str) -> ResourceCategory:
@@ -198,34 +226,55 @@ class RoomCapability:
 class Resource:
     id: UUID
     local_id: UUID
-    barcode: str
+    gtin: str
+    lot: str
     category: ResourceCategory
-    package_info: dict
+    production_date: date | None
+    due_date: date | None
     reception_date: date
-    due_date: date | None = None
+    max_units: int
+    units_left: int
+    unit: Unit
 
     @classmethod
     def register(
         cls,
         local_id: UUID,
-        barcode: str,
+        gtin: str,
+        lot: str,
         category: str,
-        package_info: dict,
+        production_date: date | None,
+        due_date: date | None,
         reception_date: date,
-        due_date: date | None = None,
+        max_units: int,
+        unit: str,
     ) -> "Resource":
+        if max_units <= 0:
+            raise InvalidUnits()
         return cls(
             id=uuid4(),
             local_id=local_id,
-            barcode=ensure_code(barcode),
+            gtin=ensure_code(gtin),
+            lot=ensure_code(lot),
             category=ensure_resource_category(category),
-            package_info=ensure_package_info(package_info),
+            production_date=production_date,
+            due_date=ensure_dates(production_date, due_date),
             reception_date=reception_date,
-            due_date=ensure_dates(reception_date, due_date),
+            max_units=max_units,
+            units_left=max_units,
+            unit=ensure_unit(unit),
         )
 
+    def reserve(self, units: int) -> None:
+        if units <= 0 or units > self.units_left:
+            raise InsufficientUnits()
+        self.units_left -= units
+
+    def release(self, units: int) -> None:
+        self.units_left = min(self.units_left + units, self.max_units)
+
     def change_due_date(self, due_date: date | None) -> None:
-        self.due_date = ensure_dates(self.reception_date, due_date)
+        self.due_date = ensure_dates(self.production_date, due_date)
 
 
 @dataclass
