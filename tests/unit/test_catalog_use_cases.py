@@ -15,6 +15,9 @@ class FakeAuditEvents:
     def add(self, event: AuditEvent) -> None:
         self.events.append(event)
 
+    def add_many(self, events: list[AuditEvent]) -> None:
+        self.events.extend(events)
+
 
 class FakePatients:
     def __init__(self) -> None:

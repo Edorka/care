@@ -59,19 +59,40 @@ def test_login_failures_are_indistinguishable(email, password, active):
         login(FakeUsers(make_user(active)), FakeHasher(), PyJwtTokenService(SECRET), email, password)
 
 
+class FakeDenylist:
+    def __init__(self) -> None:
+        self.used = set()
+
+    def consume(self, jti: str, expires_at) -> bool:
+        if jti in self.used:
+            return False
+        self.used.add(jti)
+        return True
+
+
 def test_refresh_rejects_access_token():
     tokens = PyJwtTokenService(SECRET)
     principal = Principal.from_user(make_user())
     with pytest.raises(InvalidToken):
-        refresh(tokens, tokens.issue(principal, "access"))
+        refresh(tokens, FakeDenylist(), tokens.issue(principal, "access"))
 
 
 def test_refresh_issues_a_new_pair():
     tokens = PyJwtTokenService(SECRET)
     principal = Principal.from_user(make_user())
-    pair = refresh(tokens, tokens.issue(principal, "refresh"))
+    pair = refresh(tokens, FakeDenylist(), tokens.issue(principal, "refresh"))
     assert pair.expires_in == 1800
     assert tokens.verify(pair.access_token, "access").user_id == principal.user_id
+
+
+def test_refresh_rejects_replayed_token():
+    tokens = PyJwtTokenService(SECRET)
+    principal = Principal.from_user(make_user())
+    denylist = FakeDenylist()
+    token = tokens.issue(principal, "refresh")
+    refresh(tokens, denylist, token)
+    with pytest.raises(InvalidToken):
+        refresh(tokens, denylist, token)
 
 
 def test_verify_rejects_wrong_secret_and_wrong_type():

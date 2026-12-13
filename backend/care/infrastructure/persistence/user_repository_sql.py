@@ -2,11 +2,13 @@ import base64
 import hashlib
 import hmac
 import secrets
+from datetime import datetime, timezone
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from care.infrastructure.persistence.models import UserModel, user_to_domain
+from care.infrastructure.persistence.models import UsedRefreshTokenModel, UserModel, timestamp_to_string, user_to_domain
 
 SCRYPT_N = 2**14
 SCRYPT_R = 8
@@ -37,6 +39,22 @@ class ScryptPasswordHasher:
             return False
         actual = hashlib.scrypt(plain.encode(), salt=salt, n=n, r=r, p=p)
         return hmac.compare_digest(actual, expected)
+
+
+class SqlRefreshTokenDenylist:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def consume(self, jti: str, expires_at: datetime) -> bool:
+        now = timestamp_to_string(datetime.now(timezone.utc))
+        self.session.execute(delete(UsedRefreshTokenModel).where(UsedRefreshTokenModel.expires_at < now))
+        self.session.add(UsedRefreshTokenModel(jti=jti, expires_at=timestamp_to_string(expires_at)))
+        try:
+            self.session.commit()
+        except IntegrityError:
+            self.session.rollback()
+            return False
+        return True
 
 
 class SqlUserLookup:
