@@ -35,3 +35,9 @@ def test_group_separator_between_variable_and_fixed_ai():
 def test_malformed_code_is_rejected():
     with pytest.raises(InvalidGs1):
         parse_gs1("not-a-gs1-code")
+
+
+@pytest.mark.parametrize("digits", ["991301", "991232", "990099", "990000"])
+def test_invalid_date_is_rejected(digits):
+    with pytest.raises(InvalidGs1):
+        parse_gs1(f"]d201034531200000111{digits}")

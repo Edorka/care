@@ -24,13 +24,18 @@ def _decode_date(value: str) -> date:
     year = int(value[:2])
     month = int(value[2:4])
     day = int(value[4:])
+    if not 1 <= month <= 12:
+        raise InvalidGs1()
     current_year = date.today().year % 100
     century = 2000 if year <= (current_year + 50) % 100 else 1900
-    if day == 0:
-        if month == 12:
-            return date(century + year, 12, 31)
-        return date(century + year, month + 1, 1) - timedelta(days=1)
-    return date(century + year, month, day)
+    try:
+        if day == 0:
+            if month == 12:
+                return date(century + year, 12, 31)
+            return date(century + year, month + 1, 1) - timedelta(days=1)
+        return date(century + year, month, day)
+    except ValueError:
+        raise InvalidGs1() from None
 
 
 def parse_gs1(raw: str) -> Gs1Fields:
