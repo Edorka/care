@@ -64,10 +64,6 @@ class ProcedureCodeExists(Exception):
     pass
 
 
-class BarcodeExists(Exception):
-    pass
-
-
 class BatchExists(Exception):
     pass
 
@@ -85,10 +81,6 @@ class InvalidSpecialty(ValueError):
 
 
 class InvalidDuration(ValueError):
-    pass
-
-
-class InvalidPackageInfo(ValueError):
     pass
 
 

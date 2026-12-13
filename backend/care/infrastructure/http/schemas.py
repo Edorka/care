@@ -130,15 +130,7 @@ class ResourceCreate(BaseModel):
     unit: str
 
 
-class ResourceUpdate(BaseModel):
-    gtin: str = Field(max_length=32)
-    lot: str = Field(max_length=40)
-    category: str
-    production_date: date | None = None
-    due_date: date | None = None
-    reception_date: date
-    max_units: int
-    unit: str
+ResourceUpdate = ResourceCreate
 
 
 class ResourceOut(BaseModel):
@@ -213,13 +205,7 @@ class ProcedureTypeCreate(BaseModel):
     required_equipment: list[str] = Field(default_factory=list)
 
 
-class ProcedureTypeUpdate(BaseModel):
-    code: str = Field(max_length=120)
-    name: str = Field(max_length=120)
-    duration_minutes: int
-    required_specialties: list[str] = Field(default_factory=list)
-    required_resource_categories: list[str] = Field(default_factory=list)
-    required_equipment: list[str] = Field(default_factory=list)
+ProcedureTypeUpdate = ProcedureTypeCreate
 
 
 class ProcedureTypeOut(BaseModel):

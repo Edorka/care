@@ -16,11 +16,7 @@ from care.application.appointment_use_cases import (
     list_appointments,
     update_appointment,
 )
-from care.application.catalog_use_cases import (
-    list_consumptions,
-    parse_scan,
-    register_consumption,
-)
+from care.application.catalog_use_cases import list_consumptions, register_consumption
 from care.application.login_use_cases import login, refresh
 from care.application.ports import Principal, TokenService
 from care.application.registration_use_cases import register_clinic
@@ -38,6 +34,7 @@ from care.domain.clinic import (
     InvalidTelephone,
     LocalNotFound,
 )
+from care.domain.gs1 import parse_gs1
 from care.domain.clinic_catalog import (
     BatchExists,
     ClinicalRecordNumberExists,
@@ -449,7 +446,7 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
     @app.post("/clinic/locals/{url_name}/resources/scan", response_model=Gs1ScanOut)
     def scan_resource(url_name: str, payload: Gs1ScanIn, session: Session = session_dependency, principal: Principal = authenticated) -> Gs1ScanOut:
         resolve_local(url_name, session, principal)
-        parsed = parse_scan(payload.raw)
+        parsed = parse_gs1(payload.raw)
         return Gs1ScanOut(gtin=parsed.gtin, lot=parsed.lot, production_date=parsed.production_date, due_date=parsed.due_date)
 
     @app.post("/clinic/locals/{url_name}/resources", response_model=ResourceOut, status_code=status.HTTP_201_CREATED, dependencies=[owner])
