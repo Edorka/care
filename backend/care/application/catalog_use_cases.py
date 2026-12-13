@@ -25,7 +25,6 @@ from care.domain.clinic_catalog_repository import (
     WorkerRepository,
 )
 from care.domain.consumption import Consumption
-from care.domain.gs1 import Gs1Fields, parse_gs1
 
 
 def emit_audit(events: AuditEventRepository, actor_id: UUID, action: str, entity_id: UUID, entity_type: str = "patient") -> None:
@@ -111,10 +110,6 @@ def replace_room_capabilities(
     for procedure_type_id in procedure_type_ids:
         procedures.get(local_id, procedure_type_id)
     return capabilities.replace_for_room(local_id, room_id, procedure_type_ids)
-
-
-def parse_scan(raw: str) -> Gs1Fields:
-    return parse_gs1(raw)
 
 
 def add_resource(
