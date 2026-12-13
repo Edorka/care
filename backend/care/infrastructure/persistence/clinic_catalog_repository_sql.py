@@ -257,7 +257,6 @@ class SqlWorkerRepository(SqlLocalScopedRepository):
         model.name = worker.name
         model.specialty = worker.specialty.value
         model.active = worker.active
-        model.user_id = None if worker.user_id is None else str(worker.user_id)
 
 
 class SqlProcedureTypeRepository(SqlLocalScopedRepository):

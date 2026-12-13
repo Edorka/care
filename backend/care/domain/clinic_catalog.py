@@ -284,16 +284,14 @@ class Worker:
     name: str
     specialty: WorkerSpecialty
     active: bool = True
-    user_id: UUID | None = None
 
     @classmethod
-    def register(cls, local_id: UUID, name: str, specialty: str, user_id: UUID | None = None) -> "Worker":
+    def register(cls, local_id: UUID, name: str, specialty: str) -> "Worker":
         return cls(
             id=uuid4(),
             local_id=local_id,
             name=ensure_name(name),
             specialty=ensure_specialty(specialty),
-            user_id=user_id,
         )
 
     def rename(self, name: str) -> None:
@@ -304,9 +302,6 @@ class Worker:
 
     def change_active(self, active: bool) -> None:
         self.active = active
-
-    def link_user(self, user_id: UUID | None) -> None:
-        self.user_id = user_id
 
 
 @dataclass

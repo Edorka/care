@@ -218,8 +218,8 @@ def register_consumption(
     return consumption
 
 
-def add_worker(workers: WorkerRepository, local_id: UUID, name: str, specialty: str, user_id: UUID | None = None) -> Worker:
-    worker = Worker.register(local_id, name, specialty, user_id)
+def add_worker(workers: WorkerRepository, local_id: UUID, name: str, specialty: str) -> Worker:
+    worker = Worker.register(local_id, name, specialty)
     workers.add(worker)
     return worker
 
@@ -232,12 +232,11 @@ def get_worker(workers: WorkerRepository, local_id: UUID, worker_id: UUID) -> Wo
     return workers.get(local_id, worker_id)
 
 
-def update_worker(workers: WorkerRepository, local_id: UUID, worker_id: UUID, name: str, specialty: str, active: bool, user_id: UUID | None) -> Worker:
+def update_worker(workers: WorkerRepository, local_id: UUID, worker_id: UUID, name: str, specialty: str, active: bool) -> Worker:
     worker = workers.get(local_id, worker_id)
     worker.rename(name)
     worker.change_specialty(specialty)
     worker.change_active(active)
-    worker.link_user(user_id)
     workers.save(worker)
     return worker
 
