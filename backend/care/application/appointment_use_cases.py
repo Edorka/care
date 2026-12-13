@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from uuid import UUID
 
-from care.application.catalog_use_cases import emit_audit
+from care.application.catalog_use_cases import emit_audit, emit_audit_many
 from care.application.ports import AuditEventRepository
 from care.domain.appointment import Appointment, AppointmentConflict
 from care.domain.clinic_catalog import InsufficientUnits, InvalidUnits
@@ -178,8 +178,7 @@ def list_appointments(
     day: date | None = None,
 ) -> list[Appointment]:
     found = appointments.list_for_date(local_id, day) if day else appointments.list_for_local(local_id)
-    for appointment in found:
-        emit_audit(events, actor_id, "read", appointment.id, "appointment")
+    emit_audit_many(events, actor_id, "read", [appointment.id for appointment in found], "appointment")
     return found
 
 

@@ -37,6 +37,18 @@ class PyJwtTokenService:
         }
         return jwt.encode(claims, self.secret, algorithm=ALGORITHM)
 
+    def refresh_jti(self, token: str) -> tuple[str, datetime] | None:
+        try:
+            claims = jwt.decode(token, self.secret, algorithms=[ALGORITHM])
+        except jwt.InvalidTokenError:
+            raise InvalidToken() from None
+        if claims.get("typ") != "refresh":
+            raise InvalidToken()
+        jti, exp = claims.get("jti"), claims.get("exp")
+        if not jti or exp is None:
+            return None
+        return jti, datetime.fromtimestamp(exp, timezone.utc)
+
     def verify(self, token: str, kind: str) -> Principal:
         try:
             claims = jwt.decode(token, self.secret, algorithms=[ALGORITHM])

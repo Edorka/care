@@ -79,6 +79,15 @@ def test_refresh_rejects_access_token(client):
     assert response.json()["message_id"] == "invalid_token"
 
 
+def test_refresh_token_cannot_be_replayed(client):
+    assert client.post("/clinics/register", json=REGISTRATION).status_code == 201
+    token = client.post("/login", json={"email": EMAIL, "password": PASSWORD}).json()["refresh_token"]
+    assert client.post("/refresh", json={"refresh_token": token}).status_code == 200
+    replay = client.post("/refresh", json={"refresh_token": token})
+    assert replay.status_code == 401
+    assert replay.json()["message_id"] == "invalid_token"
+
+
 def test_owner_can_mutate_own_clinic(auth_client):
     response = auth_client.patch("/clinic", json={"brand_color": "#AABBCC"})
     assert response.status_code == 200

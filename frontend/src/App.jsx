@@ -190,7 +190,7 @@ export function authenticated_delete(path, locale) {
   });
 }
 
-export async function restore_session(locale) {
+export async function restore_session(locale, attempts = 3) {
   const refresh_token = stored_refresh_token();
   if (!refresh_token) return null;
   try {
@@ -200,7 +200,10 @@ export async function restore_session(locale) {
       body: JSON.stringify({ refresh_token }),
     });
     if (!response.ok) {
-      clear_tokens();
+      if (attempts > 1) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        return restore_session(locale, attempts - 1);
+      }
       return { kind: "error", text: t(locale, "status.refresh_failed") };
     }
     store_tokens(await response.json());

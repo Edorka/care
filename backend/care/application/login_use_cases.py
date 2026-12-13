@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
-from care.application.ports import PasswordHasher, Principal, TokenService, UserLookup
-from care.domain.user import InvalidCredentials, InvalidEmail, User, ensure_email
+from care.application.ports import PasswordHasher, Principal, RefreshTokenDenylist, TokenService, UserLookup
+from care.domain.user import InvalidCredentials, InvalidEmail, InvalidToken, User, ensure_email
 
 ACCESS_TOKEN_SECONDS = 1800
 
@@ -38,5 +38,8 @@ def login(users: UserLookup, hasher: PasswordHasher, tokens: TokenService, email
     return issue_pair(tokens, Principal.from_user(find_active_user(users, hasher, email, password)))
 
 
-def refresh(tokens: TokenService, refresh_token: str) -> TokenPair:
+def refresh(tokens: TokenService, denylist: RefreshTokenDenylist, refresh_token: str) -> TokenPair:
+    identity = tokens.refresh_jti(refresh_token)
+    if not identity or not denylist.consume(*identity):
+        raise InvalidToken()
     return issue_pair(tokens, tokens.verify(refresh_token, "refresh"))

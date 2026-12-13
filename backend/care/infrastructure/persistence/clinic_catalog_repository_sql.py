@@ -332,3 +332,9 @@ class SqlAuditEventRepository:
     def add(self, event: AuditEvent) -> None:
         self.session.add(audit_event_to_model(event))
         self.session.commit()
+
+    def add_many(self, events: list[AuditEvent]) -> None:
+        for event in events:
+            self.session.add(audit_event_to_model(event))
+        if events:
+            self.session.commit()

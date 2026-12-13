@@ -32,6 +32,14 @@ def emit_audit(events: AuditEventRepository, actor_id: UUID, action: str, entity
     events.add(AuditEvent(actor_id=actor_id, action=action, entity_type=entity_type, entity_id=entity_id, occurred_at=datetime.now(timezone.utc)))
 
 
+def emit_audit_many(events: AuditEventRepository, actor_id: UUID, action: str, entity_ids: list[UUID], entity_type: str = "patient") -> None:
+    now = datetime.now(timezone.utc)
+    events.add_many([
+        AuditEvent(actor_id=actor_id, action=action, entity_type=entity_type, entity_id=entity_id, occurred_at=now)
+        for entity_id in entity_ids
+    ])
+
+
 def add_patient(patients: PatientRepository, events: AuditEventRepository, actor_id: UUID, local_id: UUID, clinical_record_number: str) -> Patient:
     patient = Patient.register(local_id, clinical_record_number)
     patients.add(patient)
@@ -41,8 +49,7 @@ def add_patient(patients: PatientRepository, events: AuditEventRepository, actor
 
 def list_patients(patients: PatientRepository, events: AuditEventRepository, actor_id: UUID, local_id: UUID) -> list[Patient]:
     found = patients.list_for_local(local_id)
-    for patient in found:
-        emit_audit(events, actor_id, "read", patient.id)
+    emit_audit_many(events, actor_id, "read", [patient.id for patient in found])
     return found
 
 
@@ -139,8 +146,7 @@ def add_resource(
 
 def list_resources(resources: ResourceRepository, events: AuditEventRepository, actor_id: UUID, local_id: UUID) -> list[Resource]:
     found = resources.list_for_local(local_id)
-    for resource in found:
-        emit_audit(events, actor_id, "read", resource.id, "resource")
+    emit_audit_many(events, actor_id, "read", [resource.id for resource in found], "resource")
     return found
 
 

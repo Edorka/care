@@ -128,7 +128,7 @@ from care.infrastructure.persistence.database import (
     build_session_factory,
     database_url_from_env,
 )
-from care.infrastructure.persistence.user_repository_sql import ScryptPasswordHasher, SqlUserLookup
+from care.infrastructure.persistence.user_repository_sql import ScryptPasswordHasher, SqlRefreshTokenDenylist, SqlUserLookup
 
 ERROR_MESSAGE_IDS: dict[type[Exception], tuple[int, str]] = {
     ClinicNotFound: (status.HTTP_404_NOT_FOUND, "clinic_not_found"),
@@ -313,8 +313,8 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
         return login(SqlUserLookup(session), ScryptPasswordHasher(), tokens, payload.email, payload.password)
 
     @app.post("/refresh", response_model=TokenOut)
-    def refresh_route(payload: RefreshIn) -> TokenOut:
-        return refresh(tokens, payload.refresh_token)
+    def refresh_route(payload: RefreshIn, session: Session = session_dependency) -> TokenOut:
+        return refresh(tokens, SqlRefreshTokenDenylist(session), payload.refresh_token)
 
     @app.post("/clinics/register", response_model=RegistrationOut, status_code=status.HTTP_201_CREATED)
     def register(payload: ClinicRegister, session: Session = session_dependency) -> RegistrationOut:

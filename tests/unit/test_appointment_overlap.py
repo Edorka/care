@@ -20,6 +20,9 @@ class MemoryAuditEvents:
     def add(self, event) -> None:
         self.events.append(event)
 
+    def add_many(self, events) -> None:
+        self.events.extend(events)
+
 
 class MemoryAppointments:
     def __init__(self) -> None:

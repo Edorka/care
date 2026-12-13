@@ -171,6 +171,13 @@ class AppointmentModel(Base):
     duration_minutes: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
+class UsedRefreshTokenModel(Base):
+    __tablename__ = "used_refresh_tokens"
+
+    jti: Mapped[str] = mapped_column(String(36), primary_key=True)
+    expires_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+
 class AuditEventModel(Base):
     __tablename__ = "audit_events"
 
