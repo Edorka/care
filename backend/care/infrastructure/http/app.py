@@ -574,7 +574,7 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
             principal.user_id, local_id, appointment_id, payload.patient_id, payload.procedure_type_id,
             payload.worker_id, payload.room_id, payload.starts_at, payload.duration_minutes,
             SqlResourceRepository(session), SqlConsumptionRepository(session),
-            [item.model_dump() for item in payload.allocations],
+            None if payload.allocations is None else [item.model_dump() for item in payload.allocations],
         ))
 
     @app.delete("/clinic/locals/{url_name}/appointments/{appointment_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[owner])

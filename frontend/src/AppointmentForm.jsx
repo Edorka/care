@@ -60,6 +60,22 @@ export default function AppointmentForm({ locale, url_name, sources = {}, initia
   const [pending, setPending] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [allocations, setAllocations] = useState({});
+  const [held, setHeld] = useState({});
+
+  useEffect(() => {
+    if (!initial) return;
+    let cancelled = false;
+    authenticated_get(`/clinic/locals/${encodeURIComponent(url_name)}/appointments/${initial.id}/consumptions`, locale)
+      .then((response) => (response.ok ? response.json() : []))
+      .then((items) => {
+        if (cancelled) return;
+        const locked = items.filter((item) => item.status === "locked");
+        setAllocations(Object.fromEntries(locked.map((item) => [item.resource_id, String(item.units)])));
+        setHeld(Object.fromEntries(locked.map((item) => [item.resource_id, item.units])));
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [initial, locale, url_name]);
 
   const procedures = sources["procedure-types"] ?? [];
   const rooms = sources.rooms ?? [];
@@ -241,7 +257,7 @@ export default function AppointmentForm({ locale, url_name, sources = {}, initia
           {(sources.resources ?? []).map((resource) => (
             <label key={resource.id} className="resource-option">
               <input
-                type="number" min="0" max={resource.units_left}
+                type="number" min="0" max={resource.units_left + (held[resource.id] ?? 0)}
                 value={allocations[resource.id] ?? ""}
                 placeholder="0"
                 onChange={(event) => setAllocations((current) => ({ ...current, [resource.id]: event.target.value }))}
