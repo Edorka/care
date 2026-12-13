@@ -253,7 +253,7 @@ class AppointmentUpdate(BaseModel):
     room_id: UUID
     starts_at: datetime
     duration_minutes: int | None = None
-    allocations: list[AllocationIn] = []
+    allocations: list[AllocationIn] | None = None
 
 
 class AppointmentOut(BaseModel):
