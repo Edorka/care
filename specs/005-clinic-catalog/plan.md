@@ -100,7 +100,6 @@ Backend catalog additions in both `en` and `es`: `patient_not_found`, `room_not_
 
 | Violation | Why needed | Simpler alternative rejected because |
 |---|---|---|
-| Nullable `Worker.user_id` with no consumer in this feature (constitution IV: no speculative fields) | User explicitly requested an optional link so staff accounts can be attached later without a migration | A `Worker` without the column would need a migration in feature 006; a `ForeignKey` to `users` would reject the currently permitted "no account yet" case |
 | `SqlLocalScopedRepository` base class | Five ports need identical local-scoped CRUD; duplication would be ~5× the code | Copy-pasting the five methods into each repository (longer diff, five places for the scoping bug to diverge) |
 | Per-request `SqlUserLookup.get_by_id` on every authenticated route | Constitution I requires erasure/deactivation to take effect immediately once clinical data exists | Carrying the 004 shortcut forward would let an erased user keep reading patient records until token expiry |
 | `AuditEventRepository` port + adapter | Constitution I mandates an audit record for every clinical access | Logging to stdout would put clinical access metadata outside the transactional boundary and is explicitly barred by "no patient data in logs" |

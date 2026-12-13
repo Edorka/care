@@ -34,7 +34,7 @@ def test_all_entities_roundtrip(client):
     assert resource.json()["unit"] == "pills"
 
     worker = client.post(f"{base}/workers", json={"name": "Ana", "specialty": "dentist"})
-    assert worker.status_code == 201 and worker.json()["specialty"] == "dentist" and worker.json()["user_id"] is None
+    assert worker.status_code == 201 and worker.json()["specialty"] == "dentist"
 
     procedure = client.post(f"{base}/procedure-types", json={
         "code": "P1", "name": "Cleaning", "duration_minutes": 30,
@@ -108,13 +108,6 @@ def test_resource_without_due_date_and_empty_requirements(client):
     assert procedure.json()["required_specialties"] == []
     assert procedure.json()["required_resource_categories"] == []
     assert procedure.json()["required_equipment"] == []
-
-
-def test_worker_accepts_optional_user_id(client):
-    base = catalogue_urls(client)
-    user_id = str(uuid4())
-    worker = client.post(f"{base}/workers", json={"name": "Ana", "specialty": "administrative", "user_id": user_id})
-    assert worker.json()["user_id"] == user_id
 
 
 def test_scan_endpoint_prefills_batch_fields(client):

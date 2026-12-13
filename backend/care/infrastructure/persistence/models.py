@@ -140,7 +140,6 @@ class WorkerModel(Base):
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     specialty: Mapped[str] = mapped_column(String(32), nullable=False)
     active: Mapped[bool] = mapped_column(nullable=False, default=True)
-    user_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
 
 class ProcedureTypeModel(Base):
@@ -372,7 +371,6 @@ def worker_to_model(worker: Worker) -> WorkerModel:
         name=worker.name,
         specialty=worker.specialty.value,
         active=worker.active,
-        user_id=None if worker.user_id is None else str(worker.user_id),
     )
 
 
@@ -383,7 +381,6 @@ def worker_to_domain(model: WorkerModel) -> Worker:
         name=model.name,
         specialty=WorkerSpecialty(model.specialty),
         active=model.active,
-        user_id=None if model.user_id is None else UUID(model.user_id),
     )
 
 

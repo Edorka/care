@@ -60,13 +60,13 @@ A clinic worker maintains personnel, each with a specialty from a fixed enum.
 
 **Why this priority**: procedure types declare required specialties, so the enum must exist before requirements can be validated.
 
-**Independent Test**: a worker with specialty `DENTIST` round-trips; an unknown specialty is rejected; the optional `user_id` link is stored when supplied.
+**Independent Test**: a worker with specialty `DENTIST` round-trips; an unknown specialty is rejected; `active` defaults to true.
 
 **Acceptance Scenarios**:
 
 1. **Given** specialties `ADMINISTRATIVE`, `AUXILIAR`, `ORTHODONTIST`, `DENTIST`, **When** a worker is created with one of them, **Then** the code is stored and returned.
 2. **Given** any other specialty string, **Then** `invalid_specialty` is returned.
-3. **Given** no `user_id`, **Then** it is `null`; given a `user_id`, **Then** it is stored as a nullable reference with no account lookup.
+3. **Given** a new worker, **Then** `active` is `true`; a PATCH with `active=false` stores and returns it.
 4. **Given** a worker of local A requested through local B, **Then** `worker_not_found` is returned.
 5. **Given** any user-facing rendering of a specialty, **Then** its label resolves from the en/es catalogs.
 
@@ -124,7 +124,7 @@ Every authenticated request verifies that the token's subject is still an active
 - **FR-004**: `Resource` MUST carry a globally unique `barcode`, `category: ResourceCategory`, `package_info: dict`, `reception_date: date` and `due_date: date | None`. `due_date` MUST NOT precede `reception_date`.
 - **FR-005**: `Resource.package_info` MUST store the complete package information supplied at reception as a JSON object and return it unchanged.
 - **FR-006**: `ResourceCategory` MUST be a `StrEnum` with `CONSUMABLE`, `INSTRUMENT`, `EQUIPMENT`, `MATERIAL`.
-- **FR-007**: `Worker` MUST carry `name`, `specialty: WorkerSpecialty`, `active` and an optional `user_id: UUID | None`. No endpoint in this feature creates or modifies a `User`.
+- **FR-007**: `Worker` MUST carry `name`, `specialty: WorkerSpecialty` and `active`. No endpoint in this feature creates or modifies a `User`.
 - **FR-008**: `WorkerSpecialty` MUST be a `StrEnum` with `ADMINISTRATIVE`, `AUXILIAR`, `ORTHODONTIST`, `DENTIST`.
 - **FR-009**: `ProcedureType` MUST carry `code`, `name`, `duration_minutes: int > 0`, `required_specialties: list[WorkerSpecialty]`, `required_resource_categories: list[ResourceCategory]` and `required_equipment: list[str]`, with `code` unique per local.
 - **FR-010**: Procedure requirements MUST be static declarations only; the system MUST NOT compute or expose time-slot availability in this feature.

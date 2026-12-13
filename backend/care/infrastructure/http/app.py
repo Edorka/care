@@ -281,7 +281,6 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
             name=worker.name,
             specialty=worker.specialty.value,
             active=worker.active,
-            user_id=worker.user_id,
         )
 
     def procedure_out(procedure) -> ProcedureTypeOut:
@@ -490,7 +489,7 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
     @app.post("/clinic/locals/{url_name}/workers", response_model=WorkerOut, status_code=status.HTTP_201_CREATED, dependencies=[owner])
     def add_worker(url_name: str, payload: WorkerCreate, session: Session = session_dependency, principal: Principal = authenticated) -> WorkerOut:
         local_id = resolve_local(url_name, session, principal).id
-        return worker_out(catalog.add_worker(SqlWorkerRepository(session), local_id, payload.name, payload.specialty, payload.user_id))
+        return worker_out(catalog.add_worker(SqlWorkerRepository(session), local_id, payload.name, payload.specialty))
 
     @app.get("/clinic/locals/{url_name}/workers", response_model=list[WorkerOut])
     def list_workers(url_name: str, session: Session = session_dependency, principal: Principal = authenticated) -> list[WorkerOut]:
@@ -505,7 +504,7 @@ def build_app(session_factory: sessionmaker[Session], allowed_origin: str, token
     @app.patch("/clinic/locals/{url_name}/workers/{worker_id}", response_model=WorkerOut, dependencies=[owner])
     def update_worker(url_name: str, worker_id: UUID, payload: WorkerUpdate, session: Session = session_dependency, principal: Principal = authenticated) -> WorkerOut:
         local_id = resolve_local(url_name, session, principal).id
-        return worker_out(catalog.update_worker(SqlWorkerRepository(session), local_id, worker_id, payload.name, payload.specialty, payload.active, payload.user_id))
+        return worker_out(catalog.update_worker(SqlWorkerRepository(session), local_id, worker_id, payload.name, payload.specialty, payload.active))
 
     @app.delete("/clinic/locals/{url_name}/workers/{worker_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[owner])
     def delete_worker(url_name: str, worker_id: UUID, session: Session = session_dependency, principal: Principal = authenticated) -> Response:

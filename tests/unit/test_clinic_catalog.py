@@ -105,12 +105,6 @@ def test_unknown_specialty_is_rejected():
         Worker.register(uuid4(), "Ana", "surgeon")
 
 
-def test_worker_user_id_is_optional():
-    assert Worker.register(uuid4(), "Ana", "dentist").user_id is None
-    user_id = uuid4()
-    assert Worker.register(uuid4(), "Ana", "dentist", user_id).user_id == user_id
-
-
 def test_procedure_requirements_default_to_empty():
     procedure = ProcedureType.register(uuid4(), "P1", "Cleaning", 30)
     assert procedure.required_specialties == []

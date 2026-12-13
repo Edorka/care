@@ -188,14 +188,12 @@ class ConsumptionUseIn(BaseModel):
 class WorkerCreate(BaseModel):
     name: str = Field(max_length=120)
     specialty: str
-    user_id: UUID | None = None
 
 
 class WorkerUpdate(BaseModel):
     name: str = Field(max_length=120)
     specialty: str
     active: bool = True
-    user_id: UUID | None = None
 
 
 class WorkerOut(BaseModel):
@@ -204,7 +202,6 @@ class WorkerOut(BaseModel):
     name: str
     specialty: str
     active: bool
-    user_id: UUID | None = None
 
 
 class ProcedureTypeCreate(BaseModel):
