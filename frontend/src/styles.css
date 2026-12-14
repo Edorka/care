@@ -59,6 +59,7 @@ header {
 }
 
 .day-navigation button {
+  margin-top: 0;
   min-width: 2rem;
   font-size: 1.2rem;
   line-height: 1;
