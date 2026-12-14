@@ -35,6 +35,20 @@ header {
   gap: 1rem;
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.icon-brand {
+  width: 1.5em;
+  height: 1.5em;
+  color: var(--color-primary);
+  flex: none;
+}
+
 h1 {
   color: var(--color-primary);
   font-size: 1.4rem;
