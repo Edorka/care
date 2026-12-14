@@ -1,0 +1,118 @@
+{
+  "clinic": {
+    "name": "Clínica Dental Demostración",
+    "brand_color": "#2f6f8f",
+    "local": {
+      "name": "Centro",
+      "telephone": "+34000000000",
+      "address": "Calle Ficticia 1, 28000 Ciudad Ejemplo"
+    }
+  },
+  "owner": {
+    "name": "Demo",
+    "surname": "Owner",
+    "email": "demo@care.example",
+    "password": "Demo1234!abcd"
+  },
+  "rooms": [
+    { "code": "SALA-1", "name": "Sala 1" },
+    { "code": "SALA-2", "name": "Sala 2" }
+  ],
+  "patients": ["DEMO-001", "DEMO-002", "DEMO-003", "DEMO-004", "DEMO-005", "DEMO-006", "DEMO-007", "DEMO-008", "DEMO-009", "DEMO-010"],
+  "workers": [
+    { "name": "Dentista Demo", "specialty": "dentist" },
+    { "name": "Higienista Demo", "specialty": "auxiliar" }
+  ],
+  "procedures": [
+    {
+      "code": "DEMO-REV",
+      "name": "Revisión dental",
+      "duration_minutes": 30,
+      "required_specialties": ["dentist"],
+      "required_resource_categories": ["consumable"],
+      "required_equipment": []
+    },
+    {
+      "code": "DEMO-LIM",
+      "name": "Limpieza bucodental",
+      "duration_minutes": 30,
+      "required_specialties": ["auxiliar"],
+      "required_resource_categories": ["consumable"],
+      "required_equipment": []
+    },
+    {
+      "code": "DEMO-EMP",
+      "name": "Empaste de composite",
+      "duration_minutes": 30,
+      "required_specialties": ["dentist"],
+      "required_resource_categories": ["material"],
+      "required_equipment": []
+    },
+    {
+      "code": "DEMO-EXT",
+      "name": "Extracción simple",
+      "duration_minutes": 30,
+      "required_specialties": ["dentist"],
+      "required_resource_categories": ["medicament"],
+      "required_equipment": []
+    },
+    {
+      "code": "DEMO-COR",
+      "name": "Colocación de corona",
+      "duration_minutes": 30,
+      "required_specialties": ["dentist"],
+      "required_resource_categories": ["material", "instrument"],
+      "required_equipment": []
+    },
+    {
+      "code": "DEMO-FLU",
+      "name": "Aplicación de flúor",
+      "duration_minutes": 30,
+      "required_specialties": ["auxiliar"],
+      "required_resource_categories": ["medicament"],
+      "required_equipment": []
+    }
+  ],
+  "resources": [
+    {
+      "gtin": "08400001000011",
+      "lot": "DEMO-LOT-CONSUMABLE",
+      "category": "consumable",
+      "max_units": 100,
+      "unit": "unit",
+      "production_offset_days": -60,
+      "due_offset_days": 300
+    },
+    {
+      "gtin": "08400002000018",
+      "lot": "DEMO-LOT-MATERIAL",
+      "category": "material",
+      "max_units": 100,
+      "unit": "unit",
+      "production_offset_days": -60,
+      "due_offset_days": 300
+    },
+    {
+      "gtin": "08400003000015",
+      "lot": "DEMO-LOT-MEDICAMENT",
+      "category": "medicament",
+      "max_units": 100,
+      "unit": "ml",
+      "production_offset_days": -60,
+      "due_offset_days": 300
+    },
+    {
+      "gtin": "08400004000012",
+      "lot": "DEMO-LOT-INSTRUMENT",
+      "category": "instrument",
+      "max_units": 40,
+      "unit": "unit",
+      "production_offset_days": -60,
+      "due_offset_days": 300
+    }
+  ],
+  "schedule": {
+    "weekdays": [0, 1, 2, 3, 4],
+    "start_hours": ["09:00", "10:00", "11:00", "12:00"]
+  }
+}

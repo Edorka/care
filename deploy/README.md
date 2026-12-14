@@ -95,6 +95,39 @@ curl    https://care.ai.abscin.de/openapi.json            # FastAPI schema
 kubectl -n care exec statefulset/postgres -- psql -U care -d care -c '\dt'
 ```
 
+## Demo fixture
+
+> The fixture data is entirely synthetic: no real patient, worker or owner is
+> represented. Do not use it with real patient data.
+
+The online demo ships without data. To load a demo clinic — one local `centro`,
+two rooms, ten patients, a dentist and a hygienist, six common procedures with
+stock, and four appointments per room per weekday (Monday to Friday of the
+current week) — run the one-shot Job:
+
+```sh
+kubectl apply -f deploy/demo-fixture-job.yaml
+kubectl -n care logs -f job/demo-fixture
+kubectl -n care get job demo-fixture                    # completes with status Completed
+```
+
+Sign in at `https://care.ai.abscin.de/login` with:
+
+- email: `demo@care.example` (reserved `.example` domain, delivers no mail)
+- password: `Demo1234!abcd`
+
+The seed is idempotent: running it again creates no duplicates and keeps all
+existing ids. The password is stored only as a scrypt hash. Remove the Job
+object once it completes — this does not delete the data it created:
+
+```sh
+kubectl -n care delete job demo-fixture
+```
+
+`shortcut:` there is no schedule or automatic refresh; the Job is a manual,
+one-shot operator tool. The demo credentials are public by design and must
+never be used for a real account.
+
 ## Rotate the JWT secret
 
 ```sh

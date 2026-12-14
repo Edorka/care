@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  namespace: care
+  name: demo-fixture
+  labels: { app: demo-fixture }
+spec:
+  backoffLimit: 0
+  template:
+    metadata: { labels: { app: demo-fixture } }
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - { name: ghcr-pull }
+      containers:
+        - name: demo-fixture
+          image: ghcr.io/edorka/care-api:v0.9
+          imagePullPolicy: IfNotPresent
+          command: [ "python", "-m", "care.infrastructure.seed.demo_fixture" ]
+          env:
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: care-postgres, key: url } }
+          resources:
+            requests: { memory: 64Mi, cpu: 50m }
+            limits: { memory: 256Mi, cpu: 250m }
