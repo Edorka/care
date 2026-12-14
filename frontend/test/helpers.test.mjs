@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { trail_for } from "../src/breadcrumb_trail.js";
 import { CATALOGS, LOCALES, locale_options, t } from "../src/messages.js";
+import { search_patients, shift_day, utc_day } from "../src/patients_view_helpers.js";
 
 test("en and es catalogs have identical keys", () => {
   assert.deepEqual(Object.keys(CATALOGS.en).sort(), Object.keys(CATALOGS.es).sort());
@@ -72,4 +73,41 @@ test("patients trail ends with Patients, not Today's agenda", () => {
 test("clinic home has no trail", () => {
   assert.deepEqual(trail_for("/clinic", "en-US"), []);
   assert.deepEqual(trail_for("/login", "en-US"), []);
+});
+
+test("patients title is Patients, not Today's agenda", () => {
+  assert.equal(t("en-US", "placeholder.patients"), "Patients");
+  assert.equal(t("es-ES", "placeholder.patients"), "Pacientes");
+});
+
+test("search_patients falls back to today's list when query is empty", () => {
+  const all = [{ clinical_record_number: "DEMO-001" }, { clinical_record_number: "DEMO-002" }];
+  const today = [all[1]];
+  assert.deepEqual(search_patients(all, "  ", today), today);
+});
+
+test("search_patients matches all patients case-insensitively and ignores today filter", () => {
+  const all = [
+    { clinical_record_number: "DEMO-001" },
+    { clinical_record_number: "demo-002" },
+    { clinical_record_number: "OTHER-003" },
+  ];
+  const today = [all[2]];
+  assert.deepEqual(search_patients(all, "DEMO-0", today), [all[0], all[1]]);
+  assert.deepEqual(search_patients(all, "other", today), [all[2]]);
+  assert.deepEqual(search_patients(all, "missing", today), []);
+});
+
+test("utc_day and shift_day roll over months and years", () => {
+  assert.equal(utc_day(new Date("2026-12-31T23:30:00Z")), "2026-12-31");
+  assert.equal(shift_day("2026-12-31", 1), "2027-01-01");
+  assert.equal(shift_day("2027-01-01", -1), "2026-12-31");
+  assert.equal(shift_day("2026-03-01", -1), "2026-02-28");
+});
+
+test("all new keys resolve in both catalogs", () => {
+  for (const key of ["action.view_all", "action.prev_day", "action.next_day", "placeholder.no_matching_patients"]) {
+    assert.ok(t("en-US", key), `en-US ${key}`);
+    assert.ok(t("es-ES", key), `es-ES ${key}`);
+  }
 });
