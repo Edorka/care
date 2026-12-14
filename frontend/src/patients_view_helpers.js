@@ -13,6 +13,10 @@ export function shift_day(day, delta) {
   return utc_day(new Date(timestamp));
 }
 
+export function is_due(starts_at, now) {
+  return Date.parse(starts_at) <= now.getTime();
+}
+
 export function group_by_room(appointments, rooms, fallback_name) {
   const groups = rooms
     .map((room) => ({

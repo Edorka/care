@@ -12,7 +12,7 @@ import AppointmentForm from "./AppointmentForm.jsx";
 import Icon from "./Icon.jsx";
 import Modal from "./Modal.jsx";
 import { t } from "./messages.js";
-import { group_by_room, shift_day, utc_day } from "./patients_view_helpers.js";
+import { group_by_room, is_due, shift_day, utc_day } from "./patients_view_helpers.js";
 
 const SOURCE_ENDPOINTS = ["patients", "procedure-types", "workers", "rooms", "resources"];
 
@@ -31,6 +31,7 @@ export default function AppointmentsView() {
   const [status, setStatus] = useState(null);
   const [modal, setModal] = useState(null);
   const [usage, setUsage] = useState(null);
+  const [now, setNow] = useState(() => new Date());
 
   const base = `/clinic/locals/${encodeURIComponent(url_name)}`;
 
@@ -74,6 +75,10 @@ export default function AppointmentsView() {
   useEffect(() => { day_ref.current = day; }, [day]);
   useEffect(() => { load_sources(); }, [load_sources]);
   useEffect(() => { load_appointments(); }, [load_appointments]);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
   async function remove(appointment) {
     if (!window.confirm(t(locale, "confirm.delete_appointment"))) return;
@@ -180,9 +185,11 @@ export default function AppointmentsView() {
                       <a href="#" className="row-action" onClick={(event) => { event.preventDefault(); setModal({ mode: "edit", appointment }); }} aria-label={t(locale, "action.edit_appointment")} title={t(locale, "action.edit_appointment")}>
                         <Icon name="pencil" />
                       </a>
-                      <a href="#" className="row-action" onClick={(event) => { event.preventDefault(); open_usage(appointment); }} aria-label={t(locale, "action.register_consumption")} title={t(locale, "action.register_consumption")}>
-                        <Icon name="box-cross" />
-                      </a>
+                      {is_due(appointment.starts_at, now) && (
+                        <a href="#" className="row-action" onClick={(event) => { event.preventDefault(); open_usage(appointment); }} aria-label={t(locale, "action.register_consumption")} title={t(locale, "action.register_consumption")}>
+                          <Icon name="box-cross" />
+                        </a>
+                      )}
                       <a href="#" className="row-action" onClick={(event) => { event.preventDefault(); remove(appointment); }} aria-label={t(locale, "action.delete_appointment")} title={t(locale, "action.delete_appointment")}>
                         <Icon name="trash" />
                       </a>
