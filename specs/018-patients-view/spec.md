@@ -73,6 +73,8 @@ A worker opens `Appointments` from the dashboard via "View all" and can move to 
 - The dashboard keeps only its existing navigation buttons and the per-local panels; no agenda summary is duplicated there beyond what spec 007 already defines.
 - No patient identifier appears in a URL, log, error or analytics payload; routes carry only `url_name` and opaque appointment ids.
 - `shortcut:` patients without an appointment today are reachable only through search; a separate "all patients" toggle is deliberately not added.
+- `shortcut:` "today" means the UTC calendar day of `starts_at`, consistent with spec 011's `?date=` filter. A user in UTC+1 sees the previous day's list between 00:00 and 01:00 local (02:00 in summer); a per-clinic timezone is out of scope and would require widening the agenda request to a UTC range.
+- Appointments whose room no longer exists (`delete_room` leaves `appointments.room_id` without an FK) are kept in an "Other" section so a day with appointments never renders an empty state.
 
 ## Requirements
 

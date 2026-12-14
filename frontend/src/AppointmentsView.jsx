@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import {
@@ -12,7 +12,7 @@ import AppointmentForm from "./AppointmentForm.jsx";
 import Icon from "./Icon.jsx";
 import Modal from "./Modal.jsx";
 import { t } from "./messages.js";
-import { shift_day, utc_day } from "./patients_view_helpers.js";
+import { group_by_room, shift_day, utc_day } from "./patients_view_helpers.js";
 
 const SOURCE_ENDPOINTS = ["patients", "procedure-types", "workers", "rooms", "resources"];
 
@@ -27,6 +27,7 @@ export default function AppointmentsView() {
   const [sources, setSources] = useState({});
   const [appointments, setAppointments] = useState([]);
   const [day, setDay] = useState(() => utc_day(new Date()));
+  const day_ref = useRef(day);
   const [status, setStatus] = useState(null);
   const [modal, setModal] = useState(null);
   const [usage, setUsage] = useState(null);
@@ -59,15 +60,18 @@ export default function AppointmentsView() {
   }, [base, locale, navigate]);
 
   const load_appointments = useCallback(async () => {
+    setAppointments([]);
     try {
       const response = await authenticated_get(`${base}/appointments?date=${day}`, locale);
       if (!response.ok) throw new Error("request failed");
-      setAppointments(await response.json());
+      const rows = await response.json();
+      if (day_ref.current === day) setAppointments(rows);
     } catch {
-      setStatus({ kind: "error", text: t(locale, "status.load_failed") });
+      if (day_ref.current === day) setStatus({ kind: "error", text: t(locale, "status.load_failed") });
     }
   }, [base, locale, day]);
 
+  useEffect(() => { day_ref.current = day; }, [day]);
   useEffect(() => { load_sources(); }, [load_sources]);
   useEffect(() => { load_appointments(); }, [load_appointments]);
 
@@ -126,12 +130,7 @@ export default function AppointmentsView() {
 
   const time = (value) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
   const displayed_day = new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
-  const groups = (sources.rooms ?? [])
-    .map((room) => ({
-      room,
-      items: appointments.filter((item) => item.room_id === room.id).sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
-    }))
-    .filter((group) => group.items.length > 0);
+  const groups = group_by_room(appointments, sources.rooms ?? [], t(locale, "placeholder.unknown_room"));
 
   return (
     <>
@@ -154,11 +153,11 @@ export default function AppointmentsView() {
           {status.text ?? status.content}
         </p>
       )}
-      {appointments.length === 0 ? (
+      {groups.length === 0 ? (
         <p className="empty-state" role="status">{t(locale, "placeholder.empty")}</p>
       ) : (
         groups.map((group) => (
-          <section className="room-appointments" key={group.room.id}>
+          <section className="room-appointments" key={group.room.id ?? "unknown"}>
             <h3>{group.room.name}</h3>
             <table className="appointments-table">
               <thead>

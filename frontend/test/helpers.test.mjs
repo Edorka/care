@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { trail_for } from "../src/breadcrumb_trail.js";
 import { CATALOGS, LOCALES, locale_options, t } from "../src/messages.js";
-import { search_patients, shift_day, utc_day } from "../src/patients_view_helpers.js";
+import { group_by_room, search_patients, shift_day, utc_day } from "../src/patients_view_helpers.js";
 
 test("en and es catalogs have identical keys", () => {
   assert.deepEqual(Object.keys(CATALOGS.en).sort(), Object.keys(CATALOGS.es).sort());
@@ -105,8 +105,27 @@ test("utc_day and shift_day roll over months and years", () => {
   assert.equal(shift_day("2026-03-01", -1), "2026-02-28");
 });
 
+test("group_by_room groups by room, sorts by time and puts unknown rooms last", () => {
+  const rooms = [{ id: "r1", name: "Sala 1" }, { id: "r2", name: "Sala 2" }];
+  const appointments = [
+    { id: "a2", room_id: "r1", starts_at: "2026-12-14T10:00:00Z" },
+    { id: "a3", room_id: "gone", starts_at: "2026-12-14T09:00:00Z" },
+    { id: "a1", room_id: "r1", starts_at: "2026-12-14T09:00:00Z" },
+    { id: "a4", room_id: "r2", starts_at: "2026-12-14T11:00:00Z" },
+  ];
+  const groups = group_by_room(appointments, rooms, "Other");
+  assert.equal(groups.length, 3);
+  assert.deepEqual(groups[0].items.map((item) => item.id), ["a1", "a2"]);
+  assert.deepEqual(groups[1].items.map((item) => item.id), ["a4"]);
+  assert.deepEqual(groups[2], { room: { id: null, name: "Other" }, items: [appointments[1]] });
+});
+
+test("group_by_room returns no groups for an empty day", () => {
+  assert.deepEqual(group_by_room([], [{ id: "r1", name: "Sala 1" }], "Other"), []);
+});
+
 test("all new keys resolve in both catalogs", () => {
-  for (const key of ["action.view_all", "action.prev_day", "action.next_day", "placeholder.no_matching_patients"]) {
+  for (const key of ["action.view_all", "action.prev_day", "action.next_day", "placeholder.no_matching_patients", "placeholder.unknown_room"]) {
     assert.ok(t("en-US", key), `en-US ${key}`);
     assert.ok(t("es-ES", key), `es-ES ${key}`);
   }
