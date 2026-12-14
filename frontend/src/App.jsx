@@ -49,9 +49,12 @@ export function Shell({ locale, change_locale, view, wide = false, showNotice = 
   return (
     <main className={wide ? "wide" : undefined}>
       <header>
-        {view === "clinic"
-          ? <Breadcrumbs locale={locale} fallback={t(locale, "app.title.clinic")} />
-          : <h1>{t(locale, `app.title.${view}`)}</h1>}
+        <div className="brand">
+          <Icon name="tooth" className="icon icon-brand" />
+          {view === "clinic"
+            ? <Breadcrumbs locale={locale} fallback={t(locale, "app.title.clinic")} />
+            : <h1>{t(locale, `app.title.${view}`)}</h1>}
+        </div>
         <label htmlFor="locale">
           <span>{t(locale, "language.label")}</span>
           <select id="locale" value={locale} onChange={change_locale}>
