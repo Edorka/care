@@ -165,7 +165,7 @@ export default function AppointmentsView() {
                   <th>{t(locale, "table.time")}</th>
                   <th>{t(locale, "table.patient")}</th>
                   <th>{t(locale, "table.procedure")}</th>
-                  <th>{t(locale, "table.room")}</th>
+                  <th>{t(locale, "table.worker")}</th>
                   <th>{t(locale, "table.actions")}</th>
                 </tr>
               </thead>
@@ -175,7 +175,7 @@ export default function AppointmentsView() {
                     <td>{time(appointment.starts_at)}</td>
                     <td>{label_for(sources.patients ?? [], appointment.patient_id, "clinical_record_number")}</td>
                     <td>{label_for(sources["procedure-types"] ?? [], appointment.procedure_type_id)}</td>
-                    <td>{label_for(sources.rooms ?? [], appointment.room_id)}</td>
+                    <td>{label_for(sources.workers ?? [], appointment.worker_id)}</td>
                     <td className="row-actions">
                       <a href="#" className="row-action" onClick={(event) => { event.preventDefault(); setModal({ mode: "edit", appointment }); }} aria-label={t(locale, "action.edit_appointment")} title={t(locale, "action.edit_appointment")}>
                         <Icon name="pencil" />
