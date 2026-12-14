@@ -18,7 +18,7 @@
 ## Verification
 
 - [x] T008 Run `node --test test/helpers.test.mjs` (15 passed) and `npm run build` (succeeded). Browser verification was attempted but the paired browser was offline; left to the operator.
-- [ ] T009 Create the GitHub issue and the PR from `018-patients-view` in `Edorka/care`.
+- [x] T009 Created GitHub issue #13 and PR #14 (https://github.com/Edorka/care/pull/14) from `018-patients-view` in `Edorka/care`.
 
 ## Constitution Check
 
