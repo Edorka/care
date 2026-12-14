@@ -18,7 +18,7 @@
 ## Verification
 
 - [x] T008 Run `node --test test/helpers.test.mjs` (19 passed) and `npm run build` (succeeded).
-- [ ] T009 Create the PR from `020-patients-ui-fixes` in `Edorka/care`.
+- [x] T009 Created PR #16 (https://github.com/Edorka/care/pull/16) from `020-patients-ui-fixes` in `Edorka/care`.
 
 ## Constitution Check
 
