@@ -5,6 +5,7 @@ import { authenticated_get, clear_tokens, use_locale } from "./App.jsx";
 import CreateForm, { CREATE_FORMS } from "./CreateForm.jsx";
 import Icon from "./Icon.jsx";
 import { t } from "./messages.js";
+import { search_patients, utc_day } from "./patients_view_helpers.js";
 
 const SECTION_KEYS = {
   workers: "placeholder.workers",
@@ -12,12 +13,10 @@ const SECTION_KEYS = {
   patients: "placeholder.patients",
 };
 
+const SEARCH_DEBOUNCE_MS = 300;
+
 function item_label(locale, section, item) {
   if (section === "workers") return { main: item.name, meta: t(locale, `specialty.${item.specialty}`) };
-  if (section === "patients") {
-    const formatted = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.created_at));
-    return { main: item.clinical_record_number, meta: formatted };
-  }
   return { main: item.code, meta: item.name };
 }
 
@@ -26,54 +25,71 @@ export default function ManagementView({ section }) {
   const { url_name } = useParams();
   const navigate = useNavigate();
   const [items, setItems] = useState(null);
+  const [today_ids, setTodayIds] = useState([]);
+  const [query, setQuery] = useState("");
+  const [debounced_query, setDebouncedQuery] = useState("");
   const [capability_counts, setCapabilityCounts] = useState({});
   const [status, setStatus] = useState(null);
+  const base = `/clinic/locals/${encodeURIComponent(url_name)}`;
 
   const load_items = useCallback(async () => {
     try {
-      const response = await authenticated_get(
-        `/clinic/locals/${encodeURIComponent(url_name)}/${section}`,
-        locale,
-      );
-      if (response.status === 401) {
+      const paths = [`${base}/${section}`];
+      if (section === "patients") paths.push(`${base}/appointments?date=${utc_day(new Date())}`);
+      const responses = await Promise.all(paths.map((path) => authenticated_get(path, locale)));
+      if (responses.some((response) => response.status === 401)) {
         clear_tokens();
         navigate("/login", { replace: true, state: { expired: true } });
         return;
       }
-      if (!response.ok) throw new Error("request failed");
-      setItems(await response.json());
+      if (responses.some((response) => !response.ok)) throw new Error("request failed");
+      const [body, appointments] = await Promise.all(responses.map((response) => response.json()));
+      setItems(body);
+      if (section === "patients") setTodayIds([...new Set((appointments ?? []).map((item) => item.patient_id))]);
     } catch {
       setStatus({ kind: "error", text: t(locale, "status.generic_error") });
     }
-  }, [section, url_name, locale, navigate]);
+  }, [base, section, locale, navigate]);
 
   useEffect(() => {
     setItems(null);
     setStatus(null);
+    setQuery("");
+    setDebouncedQuery("");
     load_items();
   }, [load_items]);
 
   useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(query), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  useEffect(() => {
     if (section !== "rooms" || !items) return;
-    const base = `/clinic/locals/${encodeURIComponent(url_name)}`;
     Promise.all(items.map(async (room) => {
       const response = await authenticated_get(`${base}/rooms/${room.id}/capabilities`, locale);
       if (!response.ok) return [room.id, 0];
       const body = await response.json();
       return [room.id, body.procedure_type_ids.length];
     })).then((entries) => setCapabilityCounts(Object.fromEntries(entries))).catch(() => setCapabilityCounts({}));
-  }, [section, url_name, locale, items]);
+  }, [section, base, locale, items]);
+
+  const todays_patients = (items ?? []).filter((item) => today_ids.includes(item.id));
+  const visible = section === "patients"
+    ? search_patients(items ?? [], debounced_query, todays_patients)
+    : items ?? [];
 
   return (
     <>
       <h2>{t(locale, SECTION_KEYS[section])}</h2>
-      {section in CREATE_FORMS && (
-        <CreateForm
-          section={section}
-          url_name={url_name}
-          locale={locale}
-          on_created={load_items}
-          on_status={setStatus}
+      {section === "patients" && (
+        <input
+          type="search"
+          className="patient-search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t(locale, "field.search_patients")}
+          aria-label={t(locale, "field.search_patients")}
         />
       )}
       {status && (
@@ -81,12 +97,14 @@ export default function ManagementView({ section }) {
           {status.text ?? status.content}
         </p>
       )}
-      {items && items.length === 0 && (
-        <p className="empty-state" role="status">{t(locale, "placeholder.empty")}</p>
+      {items && visible.length === 0 && (
+        <p className="empty-state" role="status">
+          {t(locale, debounced_query ? "placeholder.no_matching_patients" : "placeholder.empty")}
+        </p>
       )}
-      {items && items.length > 0 && section === "rooms" && (
+      {items && visible.length > 0 && section === "rooms" && (
         <ul className="item-list room-list">
-          {items.map((room) => (
+          {visible.map((room) => (
             <li key={room.id}>
               <span className="room-name" title={room.name}>{room.name}</span>
               <span className="item-meta">{room.code}</span>
@@ -103,9 +121,9 @@ export default function ManagementView({ section }) {
           ))}
         </ul>
       )}
-      {items && items.length > 0 && section !== "rooms" && (
+      {items && visible.length > 0 && section !== "rooms" && (
         <ul className="item-list">
-          {items.map((item) => {
+          {visible.map((item) => {
             const label = item_label(locale, section, item);
             return (
               <li key={item.id}>
@@ -115,6 +133,15 @@ export default function ManagementView({ section }) {
             );
           })}
         </ul>
+      )}
+      {section in CREATE_FORMS && (
+        <CreateForm
+          section={section}
+          url_name={url_name}
+          locale={locale}
+          on_created={load_items}
+          on_status={setStatus}
+        />
       )}
     </>
   );
