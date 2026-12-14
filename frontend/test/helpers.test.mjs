@@ -4,7 +4,7 @@ import test from "node:test";
 import { trail_for } from "../src/breadcrumb_trail.js";
 import { CATALOGS, LOCALES, locale_options, t } from "../src/messages.js";
 import { row_label } from "../src/patient_row_label.js";
-import { group_by_room, search_patients, shift_day, utc_day } from "../src/patients_view_helpers.js";
+import { group_by_room, is_due, search_patients, shift_day, utc_day } from "../src/patients_view_helpers.js";
 
 test("en and es catalogs have identical keys", () => {
   assert.deepEqual(Object.keys(CATALOGS.en).sort(), Object.keys(CATALOGS.es).sort());
@@ -139,8 +139,16 @@ test("row_label keeps worker and room labels", () => {
 });
 
 test("all new keys resolve in both catalogs", () => {
-  for (const key of ["action.view_all", "action.prev_day", "action.next_day", "placeholder.no_matching_patients", "placeholder.unknown_room", "action.clear_search"]) {
+  for (const key of ["action.agenda", "action.prev_day", "action.next_day", "placeholder.no_matching_patients", "placeholder.unknown_room", "action.clear_search"]) {
     assert.ok(t("en-US", key), `en-US ${key}`);
     assert.ok(t("es-ES", key), `es-ES ${key}`);
   }
+});
+
+test("is_due is true from the start time onwards and false before it", () => {
+  const now = new Date("2026-12-14T09:00:00Z");
+  assert.equal(is_due("2026-12-14T09:00:00+00:00", now), true);
+  assert.equal(is_due("2026-12-14T08:59:00+00:00", now), true);
+  assert.equal(is_due("2026-12-14T09:01:00+00:00", now), false);
+  assert.equal(is_due("2026-12-15T09:00:00+00:00", now), false);
 });
