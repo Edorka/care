@@ -49,6 +49,45 @@ header {
   flex: none;
 }
 
+.day-navigation {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.day-navigation button {
+  min-width: 2rem;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.patient-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 0 0.75rem;
+}
+
+.patient-search input {
+  width: 100%;
+  padding-right: 2rem;
+}
+
+.patient-search-clear {
+  position: absolute;
+  right: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: #555;
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0.15rem 0.35rem;
+  cursor: pointer;
+}
+
 h1 {
   color: var(--color-primary);
   font-size: 1.4rem;
@@ -776,5 +815,6 @@ main.wide {
 }
 
 .resource-option input {
-  width: 4rem;
+  width: 4ch;
+  flex: none;
 }

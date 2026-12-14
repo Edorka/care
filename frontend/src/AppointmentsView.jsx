@@ -136,12 +136,12 @@ export default function AppointmentsView() {
     <>
       <h2>{t(locale, "section.appointments")}</h2>
       <div className="day-navigation">
-        <button type="button" onClick={() => setDay((current) => shift_day(current, -1))} aria-label={t(locale, "action.prev_day")}>
-          {t(locale, "action.prev_day")}
+        <button type="button" onClick={() => setDay((current) => shift_day(current, -1))} aria-label={t(locale, "action.prev_day")} title={t(locale, "action.prev_day")}>
+          <span aria-hidden="true">‹</span>
         </button>
         <span aria-live="polite">{displayed_day}</span>
-        <button type="button" onClick={() => setDay((current) => shift_day(current, 1))} aria-label={t(locale, "action.next_day")}>
-          {t(locale, "action.next_day")}
+        <button type="button" onClick={() => setDay((current) => shift_day(current, 1))} aria-label={t(locale, "action.next_day")} title={t(locale, "action.next_day")}>
+          <span aria-hidden="true">›</span>
         </button>
       </div>
       <button type="button" className="create-appointment" onClick={() => setModal({ mode: "create" })}>

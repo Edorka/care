@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { trail_for } from "../src/breadcrumb_trail.js";
 import { CATALOGS, LOCALES, locale_options, t } from "../src/messages.js";
+import { row_label } from "../src/patient_row_label.js";
 import { group_by_room, search_patients, shift_day, utc_day } from "../src/patients_view_helpers.js";
 
 test("en and es catalogs have identical keys", () => {
@@ -124,8 +125,21 @@ test("group_by_room returns no groups for an empty day", () => {
   assert.deepEqual(group_by_room([], [{ id: "r1", name: "Sala 1" }], "Other"), []);
 });
 
+test("row_label shows clinical_record_number for patients, not undefined code/name", () => {
+  const patient = { id: "p1", clinical_record_number: "DEMO-001", created_at: "2026-12-14T09:00:00Z" };
+  assert.deepEqual(row_label("en-US", "patients", patient), { main: "DEMO-001", meta: "" });
+  assert.ok(!(JSON.stringify(row_label("en-US", "patients", patient)).includes("undefined")));
+});
+
+test("row_label keeps worker and room labels", () => {
+  const worker = { name: "Dentista", specialty: "dentist" };
+  const room = { code: "SALA-1", name: "Sala 1" };
+  assert.deepEqual(row_label("en-US", "workers", worker), { main: "Dentista", meta: "Dentist" });
+  assert.deepEqual(row_label("es-ES", "rooms", room), { main: "SALA-1", meta: "Sala 1" });
+});
+
 test("all new keys resolve in both catalogs", () => {
-  for (const key of ["action.view_all", "action.prev_day", "action.next_day", "placeholder.no_matching_patients", "placeholder.unknown_room"]) {
+  for (const key of ["action.view_all", "action.prev_day", "action.next_day", "placeholder.no_matching_patients", "placeholder.unknown_room", "action.clear_search"]) {
     assert.ok(t("en-US", key), `en-US ${key}`);
     assert.ok(t("es-ES", key), `es-ES ${key}`);
   }
